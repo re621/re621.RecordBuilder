@@ -13,7 +13,6 @@ import Debug from "./js/models/Debug";
 import PageObserver from "./js/models/structure/PageObserver";
 import ErrorHandler from "./js/utilities/ErrorHandler";
 import Util from "./js/utilities/Util";
-import DMailToStaffNote from "./js/components/DMailToStaffNote";
 import ReportContentData from "./js/components/ReportContentData";
 import DMailBuilder from "./js/components/DMailBuilder";
 import ForumBuilder from "./js/components/ForumBuilder";
@@ -36,7 +35,6 @@ export default class REMT {
 
     AppealReasons,
 
-    DMailToStaffNote,
     ReportContentData,
     DMailBuilder,
     ForumBuilder,
@@ -155,7 +153,6 @@ interface ComponentListAnnotated extends Partial<ComponentList> {
 
     AppealReasons?: AppealReasons,
 
-    DMailToStaffNote?: DMailToStaffNote,
     ReportContentData?: ReportContentData,
     DMailBuilder?: DMailBuilder,
     ForumBuilder?: ForumBuilder,
