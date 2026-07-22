@@ -16,9 +16,11 @@ import DMailBuilder from "./js/components/DMailBuilder";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
 
 export default class REMT {
-
   private static _Registry: ComponentListAnnotated = {};
-  public static get Registry(): Readonly<ComponentListAnnotated> { return Object.freeze({...this._Registry}); }
+  public static get Registry (): Readonly<ComponentListAnnotated> {
+    return Object.freeze({ ...this._Registry });
+  }
+
   public static API: ZestyAPI;
 
   private loadOrder = [
@@ -31,11 +33,14 @@ export default class REMT {
     DMailBuilder,
   ];
 
-  public async run(): Promise<void> {
-
+  public async run (): Promise<void> {
     if (Page.matches(IgnoredPages)) return;
 
-    console.log("%c[RE621.RB]%c v." + Script.version, "color: maroon", "color: unset");
+    console.log(
+      "%c[RE621.RB]%c v." + Script.version,
+      "color: maroon",
+      "color: unset",
+    );
 
     // Set up the API connection
     // TODO: Temporary instantiation method
@@ -54,7 +59,9 @@ export default class REMT {
       headLoaded = PageObserver.watch("head").then(() => {
         Debug.log("+ HEAD is ready");
         const styleElement = Util.DOM.addStyle(css);
-        $(() => { styleElement.appendTo("head"); });
+        $(() => {
+          styleElement.appendTo("head");
+        });
       });
 
       bodyLoaded = PageObserver.watch("body").then(() => {
@@ -73,10 +80,12 @@ export default class REMT {
         if (token) REMT.API.login(token.attr("content") ?? "");
       });
     } catch (error) {
-      ErrorHandler.write("An error occurred during script initialization", error);
+      ErrorHandler.write(
+        "An error occurred during script initialization",
+        error,
+      );
       return;
     }
-
 
     // Start loading components
     await Promise.all([headLoaded, bodyLoaded]);
@@ -96,7 +105,11 @@ export default class REMT {
     Promise.all(promises).then(() => {
       console.log("%c[RE621.RB]%c loaded.", "color: maroon", "color: unset");
       this.buildSettingsButton(true);
-      console.log("%c[RE621.RB]%c fully loaded.", "color: maroon", "color: unset");
+      console.log(
+        "%c[RE621.RB]%c fully loaded.",
+        "color: maroon",
+        "color: unset",
+      );
     });
   }
 
@@ -106,39 +119,56 @@ export default class REMT {
    * @param addListeners Whether to add event handlers for if `settingsMenuDialogParameters` changes. Should only happen once.
    * @todo Convert to just storing & refresh the configs, & removing/adding the button if need be
    */
-  private buildSettingsButton(addListeners = false) {
+  private buildSettingsButton (addListeners = false) {
     this.settingsButton?.remove();
-    console.log("%c[RE621.RB]%c checking for settings...", "color: maroon", "color: unset");
+    console.log(
+      "%c[RE621.RB]%c checking for settings...",
+      "color: maroon",
+      "color: unset",
+    );
     const configs = Object.values(REMT._Registry).reduce((p, e) => {
       if (!e) return p;
-      if (addListeners) e.on("settingsConfigured", () => this.buildSettingsButton());
+      if (addListeners)
+        e.on("settingsConfigured", () => this.buildSettingsButton());
       const v = e.settingsMenuDialogParameters;
       if (v) p.push(v);
       return p;
     }, [] as SettingsDialogConfig[]);
     if (configs.length <= 0) {
-      console.log("%c[RE621.RB]%c no settings registered", "color: maroon", "color: unset");
+      console.log(
+        "%c[RE621.RB]%c no settings registered",
+        "color: maroon",
+        "color: unset",
+      );
       return;
     }
-    console.log("%c[RE621.RB]%c loading %s settings...", "color: maroon", "color: unset", configs.length);
+    console.log(
+      "%c[RE621.RB]%c loading %s settings...",
+      "color: maroon",
+      "color: unset",
+      configs.length,
+    );
     this.settingsButton = Util.DOM.addSettingsButton({
       id: "remt-component-settings",
       icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" name="settings"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
       name: "REMT",
       onClick: () => MultiDialogForm.getRequestedInput(configs),
     });
-    console.log("%c[RE621.RB]%c Settings button built.", "color: maroon", "color: unset");
+    console.log(
+      "%c[RE621.RB]%c Settings button built.",
+      "color: maroon",
+      "color: unset",
+    );
   }
-
 }
 new REMT().run();
 
 interface ComponentListAnnotated extends Partial<ComponentList> {
-    RecordBuilder?: RecordBuilder,
+  RecordBuilder?: RecordBuilder;
 
-    TicketReasons?: TicketReasons,
+  TicketReasons?: TicketReasons;
 
-    AppealReasons?: AppealReasons,
+  AppealReasons?: AppealReasons;
 
-    DMailBuilder?: DMailBuilder,
+  DMailBuilder?: DMailBuilder;
 }

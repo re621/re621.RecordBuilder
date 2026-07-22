@@ -1,15 +1,14 @@
 export default class PageObserver {
-
   private static observer: MutationObserver;
   private static pageLoaded = false;
 
   private static targets: Map<string, CallbackFunction[]>;
 
   /**
-     * Initialize the observer and start watching for DOM changes.  
-     * Should be executed as soon as possible
-     */
-  public static init(): void {
+   * Initialize the observer and start watching for DOM changes.
+   * Should be executed as soon as possible
+   */
+  public static init (): void {
     if (this.observer && this.targets) return;
 
     // Watch for the elements to load
@@ -31,22 +30,21 @@ export default class PageObserver {
       for (const callbacks of Array.from(this.targets.values()))
         for (const one of callbacks) one(true);
       this.targets = new Map();
-    })
+    });
   }
 
   /**
-     * Waits for the DOM element to load in.  
-     * Returns a promise that resolves to true if the element is found,
-     * and to false if the page fully loads without encountering the element.
-     * @param selector Element to search for
-     * @returns Promise
-     */
-  public static watch(selector: string): Promise<boolean> {
+   * Waits for the DOM element to load in.
+   * Returns a promise that resolves to true if the element is found,
+   * and to false if the page fully loads without encountering the element.
+   * @param selector Element to search for
+   * @returns Promise
+   */
+  public static watch (selector: string): Promise<boolean> {
     if ($(selector).length > 0) return Promise.resolve(true);
     else if (this.pageLoaded) return Promise.resolve(false);
 
-    if (!this.targets.has(selector))
-      this.targets.set(selector, []);
+    if (!this.targets.has(selector)) this.targets.set(selector, []);
 
     return new Promise<boolean>((resolve) => {
       this.targets.get(selector)?.push(resolve);
@@ -54,9 +52,8 @@ export default class PageObserver {
   }
 
   /** Returns a promise that gets resolved if and when the window is visible on the screen */
-  public static async awaitFocus(): Promise<boolean> {
+  public static async awaitFocus (): Promise<boolean> {
     return new Promise((resolve) => {
-
       // Document either has direct user focus, or is generally visible on the screen
       if (document.hasFocus() || document.visibilityState == "visible") {
         resolve(true);
@@ -67,7 +64,6 @@ export default class PageObserver {
       $(window).one("focus", () => resolve(true));
     });
   }
-
 }
 
 type CallbackFunction = (response: boolean) => void;

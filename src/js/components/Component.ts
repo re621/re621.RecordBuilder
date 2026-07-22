@@ -9,55 +9,58 @@ import ErrorHandler from "../utilities/ErrorHandler";
 import Util from "../utilities/Util";
 
 export default class Component {
+  protected name: string; // Unique identifier for this component. Defaults to the class name.
 
-  protected name: string;                         // Unique identifier for this component. Defaults to the class name.
-
-  private initialized = false;                    // Whether or not the component is currently running
-  private eventIndex = 0;                         // Used to provide IDs to the component event listeners
-  private constraintMatches: boolean;             // Whether or not the declared page constraints match
-  private DOMLoadConditions: boolean | string;    // DOM conditions that must be met for the component to load
-  private waitForFocus: boolean;                  // Wait for the window to come into focus before loading
-  private dependencies: string[];                 // List of components names that need to be enabled
+  private initialized = false; // Whether or not the component is currently running
+  private eventIndex = 0; // Used to provide IDs to the component event listeners
+  private constraintMatches: boolean; // Whether or not the declared page constraints match
+  private DOMLoadConditions: boolean | string; // DOM conditions that must be met for the component to load
+  private waitForFocus: boolean; // Wait for the window to come into focus before loading
+  private dependencies: string[]; // List of components names that need to be enabled
 
   /**
-	 * Component settings
-	 * 
-	 * Defines default values and is used to access them via dynamic setters and getters,
-	 * which are assigned over the values provided by child classes.
-	 * The original values are stored in `SettingsDefaults`.
-	 * 
-	 * The `SettingsCache` object stores the current values of the settings.
-	 */
+   * Component settings
+   *
+   * Defines default values and is used to access them via dynamic setters and getters,
+   * which are assigned over the values provided by child classes.
+   * The original values are stored in `SettingsDefaults`.
+   *
+   * The `SettingsCache` object stores the current values of the settings.
+   */
   public Settings: Settings = {
     enabled: true,
   };
-  /** 
-	 * A persistent store of the default values of `Settings` prior to being
-	 * overwritten with dynamic setters and getters.
-	 */
+
+  /**
+   * A persistent store of the default values of `Settings` prior to being
+   * overwritten with dynamic setters and getters.
+   */
   private _SettingsDefaults?: Settings;
-  /** 
-	 * A persistent store of the default values of `Settings` prior to being
-	 * overwritten with dynamic setters and getters.
-	 */
-  private get SettingsDefaults(): Settings {
-    if (!this._SettingsDefaults) throw Error("Component.SettingsDefaults is not yet defined.");
+  /**
+   * A persistent store of the default values of `Settings` prior to being
+   * overwritten with dynamic setters and getters.
+   */
+  private get SettingsDefaults (): Settings {
+    if (!this._SettingsDefaults)
+      throw Error("Component.SettingsDefaults is not yet defined.");
     return this._SettingsDefaults;
   }
+
   /**
-	 * The current values of `Settings`; used to minimize reading from storage.
-	 */
+   * The current values of `Settings`; used to minimize reading from storage.
+   */
   private SettingsCache: Settings;
 
-  public constructor(options: ComponentOptions = {}) {
-
+  public constructor (options: ComponentOptions = {}) {
     // Validate the options
     if (options.name) this.name = options.name;
     else this.name = this.constructor.name;
 
     if (!options.constraint) options.constraint = [];
-    else if (!Array.isArray(options.constraint)) options.constraint = [options.constraint];
-    this.constraintMatches = options.constraint.length == 0 || Page.matches(options.constraint);
+    else if (!Array.isArray(options.constraint))
+      options.constraint = [options.constraint];
+    this.constraintMatches
+      = options.constraint.length == 0 || Page.matches(options.constraint);
 
     if (!options.waitForDOM) options.waitForDOM = false;
     this.DOMLoadConditions = options.waitForDOM;
@@ -72,14 +75,22 @@ export default class Component {
   }
 
   private _verboseLogging = false;
-  private get verboseLogging() { return this._verboseLogging || this.Settings["testMode"] || false; }
+  private get verboseLogging () {
+    return this._verboseLogging || this.Settings["testMode"] || false;
+  }
+
   /** Loads the settings from storage, and sets up listeners to sync them across tabs */
-  public async bootstrapSettings(settings?: Settings): Promise<void> {
+  public async bootstrapSettings (settings?: Settings): Promise<void> {
     this._SettingsDefaults = { enabled: true };
 
     // Load in the saved settings values
-    for (const [key, defaultValue] of Object.entries(settings || this.Settings)) {
-      const savedValue = XM.Storage.getValue(this.name + "." + key, defaultValue);
+    for (const [key, defaultValue] of Object.entries(
+      settings || this.Settings,
+    )) {
+      const savedValue = XM.Storage.getValue(
+        this.name + "." + key,
+        defaultValue,
+      );
       this.SettingsCache[key] = savedValue;
       this.SettingsDefaults[key] = defaultValue;
       delete this.Settings[key];
@@ -94,8 +105,15 @@ export default class Component {
           Debug.log("- setting", this.name + "." + key, newValue);
           const old = this.SettingsCache[key];
           if (this.verboseLogging) {
-            console.log("Attempting to update %s.\n\tStored: %o\n\tOld: %o\n\tAttempted new: %o", this.name + "." + key, XM.Storage.getValue(this.name + "." + key, old), old, newValue);
-            if (JSON.stringify(newValue) === JSON.stringify(old)) console.log("Should remain the same...");
+            console.log(
+              "Attempting to update %s.\n\tStored: %o\n\tOld: %o\n\tAttempted new: %o",
+              this.name + "." + key,
+              XM.Storage.getValue(this.name + "." + key, old),
+              old,
+              newValue,
+            );
+            if (JSON.stringify(newValue) === JSON.stringify(old))
+              console.log("Should remain the same...");
           }
           if (JSON.stringify(newValue) == JSON.stringify(defaultValue)) {
             this.SettingsCache[key] = defaultValue;
@@ -103,123 +121,161 @@ export default class Component {
           } else {
             this.SettingsCache[key] = newValue;
             try {
-              if (this.verboseLogging) console.log(`Setting ${this.name}.${key} from ${JSON.stringify(old)} to ${JSON.stringify(newValue)}...`);
+              if (this.verboseLogging)
+                console.log(
+                  `Setting ${this.name}.${key} from ${JSON.stringify(old)} to ${JSON.stringify(newValue)}...`,
+                );
               XM.Storage.setValue(this.name + "." + key, newValue);
-              if (XM.Storage.getValue(this.name + "." + key, old) !== newValue) {
+              if (
+                XM.Storage.getValue(this.name + "." + key, old) !== newValue
+              ) {
                 throw "Failed to set value with `GM_setValue`; retrying with `GM.setValue`";
               }
             } catch (error) {
               console.warn(error);
-              XM.Storage.setValueAsync(this.name + "." + key, newValue).then(() => {
-                if (this.verboseLogging) console.log(`Finished setting ${this.name}.${key} to ${JSON.stringify(newValue)}...`);
-                const stored = XM.Storage.getValue(this.name + "." + key, old);
-                if (stored !== newValue)
-                  console.warn("...and it failed to write the value.\n\tStored: %o\n\tOld: %o\n\tAttempted new: %o", stored, old, newValue);
-                else if (this.verboseLogging) console.log("...& it worked; resultant value: %o (initially %o, attempted value: %o)", stored, old, newValue);
-              });
+              XM.Storage.setValueAsync(this.name + "." + key, newValue).then(
+                () => {
+                  if (this.verboseLogging)
+                    console.log(
+                      `Finished setting ${this.name}.${key} to ${JSON.stringify(newValue)}...`,
+                    );
+                  const stored = XM.Storage.getValue(
+                    this.name + "." + key,
+                    old,
+                  );
+                  if (stored !== newValue)
+                    console.warn(
+                      "...and it failed to write the value.\n\tStored: %o\n\tOld: %o\n\tAttempted new: %o",
+                      stored,
+                      old,
+                      newValue,
+                    );
+                  else if (this.verboseLogging)
+                    console.log(
+                      "...& it worked; resultant value: %o (initially %o, attempted value: %o)",
+                      stored,
+                      old,
+                      newValue,
+                    );
+                },
+              );
             }
           }
-          if (this.verboseLogging) console.log("Initial resultant value: %o (should be %o)", XM.Storage.getValue(this.name + "." + key, old), newValue);
-        }
-      })
+          if (this.verboseLogging)
+            console.log(
+              "Initial resultant value: %o (should be %o)",
+              XM.Storage.getValue(this.name + "." + key, old),
+              newValue,
+            );
+        },
+      });
 
       // Sync settings between tabs
-      XM.Storage.addListener(this.name + "." + key, (settingsTag, oldValue, newValue, remote) => {
-        // Reset to default
-        if (typeof newValue == "undefined") newValue = this.SettingsDefaults[key];
+      XM.Storage.addListener(
+        this.name + "." + key,
+        (settingsTag, oldValue, newValue, remote) => {
+          // Reset to default
+          if (typeof newValue == "undefined")
+            newValue = this.SettingsDefaults[key];
 
-        // Only update if the event came from another tab
-        // Otherwise, the value is already correct, and we don't need an infinite loop
-        if (remote) this.SettingsCache[key] = newValue;
-        else newValue = this.SettingsCache[key];
+          // Only update if the event came from another tab
+          // Otherwise, the value is already correct, and we don't need an infinite loop
+          if (remote) this.SettingsCache[key] = newValue;
+          else newValue = this.SettingsCache[key];
 
-        this.trigger("settings." + key + "-" + (remote ? "remote" : "local"), newValue);
-        this.trigger("settings." + key, newValue);
-      });
+          this.trigger(
+            "settings." + key + "-" + (remote ? "remote" : "local"),
+            newValue,
+          );
+          this.trigger("settings." + key, newValue);
+        },
+      );
     }
 
     this.trigger("bootstrap");
   }
 
   /**
-     * Loads the component's functionality.  
-     * Aborted if some of the load conditions do not match.
-     */
-  public async load(): Promise<void> {
-    if (!this.constraintMatches || !this.Settings.enabled) return Promise.resolve();
+   * Loads the component's functionality.
+   * Aborted if some of the load conditions do not match.
+   */
+  public async load (): Promise<void> {
+    if (!this.constraintMatches || !this.Settings.enabled)
+      return Promise.resolve();
 
     for (const one of this.dependencies) {
-      if (!REMT.Registry[one]?.Settings.enabled)
-        return Promise.resolve();
+      if (!REMT.Registry[one]?.Settings.enabled) return Promise.resolve();
     }
 
-    return this.execPrepare()
-      .then(async () => {
-        // Wait for the window to come into focus
-        if (this.waitForFocus)
-          await PageObserver.awaitFocus();
+    return this.execPrepare().then(async () => {
+      // Wait for the window to come into focus
+      if (this.waitForFocus) await PageObserver.awaitFocus();
 
-        // Determine when to create the DOM structure
-        if (typeof this.DOMLoadConditions == "string") {
-          PageObserver.watch(this.DOMLoadConditions).then((status) => {
-            if (!status) {
-              // TODO Page loaded, but the element was not found
-              return;
-            }
-            this.execCreate();
-          });
-        } else if (this.DOMLoadConditions) {
-          $(() => this.execCreate());
-        } else this.execCreate();
-        this.trigger("load");
-      });
+      // Determine when to create the DOM structure
+      if (typeof this.DOMLoadConditions == "string") {
+        PageObserver.watch(this.DOMLoadConditions).then((status) => {
+          if (!status) {
+            // TODO Page loaded, but the element was not found
+            return;
+          }
+          this.execCreate();
+        });
+      } else if (this.DOMLoadConditions) {
+        $(() => this.execCreate());
+      } else this.execCreate();
+      this.trigger("load");
+    });
   }
 
   /** Unloads the component's functionality and returns the DOM to its original state */
-  public async unload(): Promise<void> {
+  public async unload (): Promise<void> {
     await this.execDestroy();
     this.trigger("unload");
   }
 
   /** Restarts the component. Shorthand for running `unload()` and `load()`. */
-  public async reload(delay?: number): Promise<void> {
+  public async reload (delay?: number): Promise<void> {
     await this.unload();
-    if (delay)
-      await Util.sleep(delay);
+    if (delay) await Util.sleep(delay);
     await this.load();
   }
 
   /**
-     * Loads necessary component data.
-     * Executed before any initialization occurs, and runs even if the load conditions do not match
-     */
-  protected async prepare(): Promise<void> { }
+   * Loads necessary component data.
+   * Executed before any initialization occurs, and runs even if the load conditions do not match
+   */
+  protected async prepare (): Promise<void> {}
 
   /** Runs the component's `prepare()` function and loads settings */
-  private async execPrepare(): Promise<void> {
-    try { await this.prepare(); }
-    catch (error) {
-      ErrorHandler.write(`[${this.name}] Fatal crash during "prepare"`, error)
+  private async execPrepare (): Promise<void> {
+    try {
+      await this.prepare();
+    } catch (error) {
+      ErrorHandler.write(`[${this.name}] Fatal crash during "prepare"`, error);
       return;
     }
     this.trigger("prepare");
   }
 
   /**
-     * Creates the component's DOM structure.  
-     * Executed as soon as the load conditions match.
-     */
-  protected async create(): Promise<void> { }
+   * Creates the component's DOM structure.
+   * Executed as soon as the load conditions match.
+   */
+  protected async create (): Promise<void> {}
 
   /** Runs the component's `create()` function, sets corresponding variables and triggers events. */
-  private async execCreate(): Promise<void> {
+  private async execCreate (): Promise<void> {
     if (this.initialized) {
-      ErrorHandler.write(`[${this.name}] Attempted to create an initialized module`, new Error());
+      ErrorHandler.write(
+        `[${this.name}] Attempted to create an initialized module`,
+        new Error(),
+      );
       return;
     }
 
-    try { await this.create(); }
-    catch (error) {
+    try {
+      await this.create();
+    } catch (error) {
       ErrorHandler.write(`[${this.name}] Fatal crash during "create"`, error);
       return;
     }
@@ -228,19 +284,20 @@ export default class Component {
   }
 
   /**
-     * Completely removes the component's DOM structure and restores the original state.  
-     * Typically executed when a component is disabled.
-     */
-  protected async destroy(): Promise<void> { }
+   * Completely removes the component's DOM structure and restores the original state.
+   * Typically executed when a component is disabled.
+   */
+  protected async destroy (): Promise<void> {}
 
-  private async execDestroy(): Promise<void> {
+  private async execDestroy (): Promise<void> {
     if (!this.initialized) {
       // TODO Throw an error?
       return;
     }
 
-    try { await this.destroy(); }
-    catch {
+    try {
+      await this.destroy();
+    } catch {
       // TODO Error handling
     }
     this.initialized = false;
@@ -248,15 +305,24 @@ export default class Component {
   }
 
   /** Execute all handlers for the specified component event */
-  public trigger(event: string, data?: PrimitiveType | PrimitiveType[] | PrimitiveMap): void {
+  public trigger (
+    event: string,
+    data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+  ): void {
     $(document).trigger(`remt.${this.name}.${event}`, data);
   }
 
-  /** 
-     * Attach a handler function for the specified event to the component
-     * @returns Event ID, unique to this component, that can be used to unbind this handler
-     */
-  public on(event: string, handler: (event: JQuery.TriggeredEvent, data?: PrimitiveType | PrimitiveType[] | PrimitiveMap) => void): number {
+  /**
+   * Attach a handler function for the specified event to the component
+   * @returns Event ID, unique to this component, that can be used to unbind this handler
+   */
+  public on (
+    event: string,
+    handler: (
+      event: JQuery.TriggeredEvent,
+      data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+    ) => void,
+  ): number {
     const eventList = event.split(" ");
     for (const one of eventList)
       $(document).on(`remt.${this.name}.${one}.${this.eventIndex}`, handler);
@@ -264,24 +330,37 @@ export default class Component {
   }
 
   /** Executes a handler function exactly once whe encountering a specified event */
-  public one(event: string, handler: (event: JQuery.TriggeredEvent, data?: PrimitiveType | PrimitiveType[] | PrimitiveMap) => void): void {
+  public one (
+    event: string,
+    handler: (
+      event: JQuery.TriggeredEvent,
+      data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+    ) => void,
+  ): void {
     $(document).one(`remt.${this.name}.${event}`, handler);
   }
 
   /** Detaches handlers from the specified component event */
-  public off(event: string, eventID?: number): void {
-    $(document).off(`remt.${this.name}.${event}` + (eventID ? `.${eventID}` : ""));
+  public off (event: string, eventID?: number): void {
+    $(document).off(
+      `remt.${this.name}.${event}` + (eventID ? `.${eventID}` : ""),
+    );
   }
 
-  public getName(): string { return this.name; }
+  public getName (): string {
+    return this.name;
+  }
 
-  public updateContentHeader(headers: { [name: string]: boolean }, selector = "body") {
+  public updateContentHeader (
+    headers: { [name: string]: boolean },
+    selector = "body",
+  ) {
     const content = $(selector);
 
     for (const [name, value] of Object.entries(headers))
       setContentParameter(name, value);
 
-    function setContentParameter(name: string, value: boolean): void {
+    function setContentParameter (name: string, value: boolean): void {
       if (value) content.attr(name, "true");
       else content.removeAttr(name);
     }
@@ -289,33 +368,57 @@ export default class Component {
 
   // #region Subclass Sandbox
   private _settingsMenuDialogParameters?: SettingsDialogConfig;
-  public get settingsMenuDialogParameters() { return this._settingsMenuDialogParameters; }
-  protected set settingsMenuDialogParameters(v: SettingsDialogConfig | undefined) {
+  public get settingsMenuDialogParameters () {
+    return this._settingsMenuDialogParameters;
+  }
+
+  protected set settingsMenuDialogParameters (
+    v: SettingsDialogConfig | undefined,
+  ) {
     this._settingsMenuDialogParameters = v;
     this.trigger("settingsConfigured");
   }
-  protected resetSettings() {
+
+  protected resetSettings () {
     for (const [k, v] of Object.entries(this.SettingsDefaults)) {
       this.Settings[k] = v;
     }
   }
 
-  protected get prettyPrintName() { return this.name.replace(/(?<=[a-z])[A-Z]/g, " $&"); }
-  protected get settingsDialogTitle() { return `${this.prettyPrintName} Settings`; }
-  protected get settingsIdPrefix() { return `${this.prettyPrintName.replace(/\s+/g, "-")}-setting-`; }
-  protected handleResetSettingsDialogElement(e: FormData, forceConfirm = true) {
+  protected get prettyPrintName () {
+    return this.name.replace(/(?<=[a-z])[A-Z]/g, " $&");
+  }
+
+  protected get settingsDialogTitle () {
+    return `${this.prettyPrintName} Settings`;
+  }
+
+  protected get settingsIdPrefix () {
+    return `${this.prettyPrintName.replace(/\s+/g, "-")}-setting-`;
+  }
+
+  protected handleResetSettingsDialogElement (e: FormData, forceConfirm = true) {
     if (
-      e.get(`${this.settingsIdPrefix}resetSettings`) === "true" &&
-        (!forceConfirm || confirm(`Reset ${this.settingsDialogTitle} to defaults?`))
+      e.get(`${this.settingsIdPrefix}resetSettings`) === "true"
+      && (!forceConfirm
+        || confirm(`Reset ${this.settingsDialogTitle} to defaults?`))
     ) {
       this.resetSettings();
       return true;
     }
     return false;
   }
-  protected get resetSettingsDialogElement() { return `<label for="${this.settingsIdPrefix}resetSettings" title="Reset settings to defaults?">Reset<input type="checkbox" id="${this.settingsIdPrefix}resetSettings" name="${this.settingsIdPrefix}resetSettings" value="true" /></label>`; }
-  protected simpleSettingsCheckbox(setting: keyof typeof this.Settings/* string */, label?: string, title?: string) {
-    return /* html */`
+
+  protected get resetSettingsDialogElement () {
+    return `<label for="${this.settingsIdPrefix}resetSettings" title="Reset settings to defaults?">Reset<input type="checkbox" id="${this.settingsIdPrefix}resetSettings" name="${this.settingsIdPrefix}resetSettings" value="true" /></label>`;
+  }
+
+  protected simpleSettingsCheckbox (
+    setting: keyof typeof this.Settings /* string */,
+    label?: string,
+    title?: string,
+  ) {
+    return /* html */ `
         <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
           ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
           &nbsp;
@@ -326,52 +429,56 @@ export default class Component {
                  ${this.Settings[setting] ? " checked" : ""} />
         </label>`;
   }
-  protected simpleSettingsNumber(
-    setting: keyof typeof this.Settings/* string */,
+
+  protected simpleSettingsNumber (
+    setting: keyof typeof this.Settings /* string */,
     label?: string,
     title?: string,
     options: {
-      max?: number,
-      min?: number,
-      placeholder?: string,
-      step?: number | "any",
-    }  = { step: 1 }) {
+      max?: number;
+      min?: number;
+      placeholder?: string;
+      step?: number | "any";
+    } = { step: 1 },
+  ) {
     options.step ??= 1;
     const { max, min, placeholder, step } = options;
-    return /* html */`
+    return /* html */ `
         <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
           ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
           &nbsp;
           <input type="number"
                  id="${this.settingsIdPrefix}${setting}"
                  name="${this.settingsIdPrefix}${setting}"
-                 ${(min !== undefined) ? `min="${min}"` : ""}
-                 ${(max !== undefined) ? `max="${max}"` : ""}
-                 ${(step !== undefined) ? `step="${step}"` : ""}
+                 ${min !== undefined ? `min="${min}"` : ""}
+                 ${max !== undefined ? `max="${max}"` : ""}
+                 ${step !== undefined ? `step="${step}"` : ""}
                  ${placeholder ? `placeholder="${placeholder}"` : ""}
                  value="${this.Settings[setting]}" />
         </label>`;
   }
-  protected simpleSettingsInputText(
-    setting: keyof typeof this.Settings/* string */,
+
+  protected simpleSettingsInputText (
+    setting: keyof typeof this.Settings /* string */,
     label?: string,
     title?: string,
     options: {
-      maxlength?: number,
-      minlength?: number,
-      placeholder?: string,
-      required?: boolean,
-    }  = {}) {
+      maxlength?: number;
+      minlength?: number;
+      placeholder?: string;
+      required?: boolean;
+    } = {},
+  ) {
     const { maxlength, minlength, placeholder, required } = options;
-    return /* html */`
+    return /* html */ `
         <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
           ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
           &nbsp;
           <input type="text"
                  id="${this.settingsIdPrefix}${setting}"
                  name="${this.settingsIdPrefix}${setting}"
-                 ${(minlength !== undefined) ? `minlength="${minlength}"` : ""}
-                 ${(maxlength !== undefined) ? `maxlength="${maxlength}"` : ""}
+                 ${minlength !== undefined ? `minlength="${minlength}"` : ""}
+                 ${maxlength !== undefined ? `maxlength="${maxlength}"` : ""}
                  ${placeholder ? `placeholder="${placeholder}"` : ""}
                  ${required ? "required" : ""}
                  value="${this.Settings[setting]}" />
@@ -379,60 +486,63 @@ export default class Component {
   }
   // #endregion Subclass Sandbox
 }
-export type SettingsDialogConfig = { elements: JQuery<HTMLElement>[], optionsOrTitle?: string | DialogConfig, then?: { (e: FormData): any } };
+export type SettingsDialogConfig = {
+  elements: JQuery<HTMLElement>[];
+  optionsOrTitle?: string | DialogConfig;
+  then?: { (e: FormData): any };
+};
 
 /**
- * Component options.  
+ * Component options.
  * Not a lot of validation is done on these, so make sure the provided values are correct.
  */
 export interface ComponentOptions {
+  /**
+   * By default, the settings use the component's class name to prefix the variable name.
+   * Useful for maintaining backwards compatibility, or to standardize more unusual class names.
+   */
+  name?: string;
 
-    /**
-     * By default, the settings use the component's class name to prefix the variable name.  
-     * Useful for maintaining backwards compatibility, or to standardize more unusual class names.
-     */
-    name?: string;
+  /**
+   * Regular expressions that matches the pages the component should run on.
+   * Raw RegExp are acceptable, but using the pre-saved `PageDefinition` values is recommended.
+   * */
+  constraint?: RegExp | RegExp[];
 
-    /**
-     * Regular expressions that matches the pages the component should run on.  
-     * Raw RegExp are acceptable, but using the pre-saved `PageDefinition` values is recommended.
-     * */
-    constraint?: RegExp | RegExp[],
+  /**
+   * Defines when the component initializes.
+   * * `true`: the component waits for the page to load before initializing
+   * * `[string]`: query selector that must exist for the component to start loading
+   * * `false`: start loading the component as soon as possible
+   */
+  waitForDOM?: string | boolean;
 
-    /**
-     * Defines when the component initializes.  
-     * * `true`: the component waits for the page to load before initializing
-     * * `[string]`: query selector that must exist for the component to start loading
-     * * `false`: start loading the component as soon as possible
-     */
-    waitForDOM?: string | boolean;
+  /**
+   * Delays the component creation until the window comes into focus.
+   * This is usually relevant for components that make extensive changes to DOM,
+   * or make requests to the API on page load.
+   * * `true`: the component will wait for the window to come into focus
+   * * `false`: the component will begin loading immediately
+   */
+  waitForFocus?: boolean;
 
-    /**
-     * Delays the component creation until the window comes into focus.  
-     * This is usually relevant for components that make extensive changes to DOM,
-     * or make requests to the API on page load.
-     * * `true`: the component will wait for the window to come into focus
-     * * `false`: the component will begin loading immediately
-     */
-    waitForFocus?: boolean;
-
-    /**
-     * Other components that must be enabled in order for this one to initialize.
-     */
-    dependencies?: string[];
+  /**
+   * Other components that must be enabled in order for this one to initialize.
+   */
+  dependencies?: string[];
 }
 
 export interface ComponentList {
-    [name: string]: Component;
+  [name: string]: Component;
 }
 
 export type PrimitiveType = string | number | boolean;
 export type PrimitiveMap = {
-    [prop: string]: PrimitiveType | PrimitiveType[];
-}
+  [prop: string]: PrimitiveType | PrimitiveType[];
+};
 
 export type JSONObject = JsonStrictObject;
 
 export interface Settings extends JSONObject {
-    enabled: boolean;
+  enabled: boolean;
 }

@@ -49,38 +49,40 @@ export default defineConfig(({ mode }) => {
           // Renamed and version-pinned in development so the injector installs
           // alongside a real copy of the script rather than replacing it, and
           // is never auto-updated over by the release build.
-          name: isDev ? pkg.displayName + " (Injector)" : pkg.displayName,
-          version: isDev ? "10.0.0" : pkg.version,
+          "name": isDev ? pkg.displayName + " (Injector)" : pkg.displayName,
+          "version": isDev ? "10.0.0" : pkg.version,
 
-          namespace: pkg.namespace,
-          author: pkg.author,
-          description: pkg.description,
-          license: pkg.license,
+          "namespace": pkg.namespace,
+          "author": pkg.author,
+          "description": pkg.description,
+          "license": pkg.license,
 
-          homepageURL: pkg.homepage,
-          supportURL: pkg.homepage + "/issues",
+          "homepageURL": pkg.homepage,
+          "supportURL": pkg.homepage + "/issues",
           // Defaults to `pkg.repository`, which is the `github:owner/repo`
           // shorthand rather than the URL this field expects.
-          source: pkg.homepage,
-          icon: "https://cdn.jsdelivr.net/gh/re621/re621@master/assets/icon64.png",
-          icon64: "https://cdn.jsdelivr.net/gh/re621/re621@master/assets/icon64.png",
+          "source": pkg.homepage,
+          "icon": "https://cdn.jsdelivr.net/gh/re621/re621@master/assets/icon64.png",
+          "icon64":
+            "https://cdn.jsdelivr.net/gh/re621/re621@master/assets/icon64.png",
 
           // Omitted in development so the injector is never auto-updated.
-          ...(isDev ? {} : {
-            updateURL: pkg.homepage + "/releases/latest/download/script.meta.js",
-            downloadURL: pkg.homepage + "/releases/latest/download/script.user.js",
-          }),
+          ...(isDev
+            ? {}
+            : {
+              updateURL:
+                  pkg.homepage + "/releases/latest/download/script.meta.js",
+              downloadURL:
+                  pkg.homepage + "/releases/latest/download/script.user.js",
+            }),
 
-          match: [
-            "https://e621.net/*",
-            "https://e926.net/*",
-          ],
+          "match": ["https://e621.net/*", "https://e926.net/*"],
 
           // The local bundle is required last, so the CDN globals it depends on
           // are already present.
-          require: isDev ? [...require_, bundleFileURL] : require_,
+          "require": isDev ? [...require_, bundleFileURL] : require_,
 
-          grant: [
+          "grant": [
             "GM_info",
             "GM_setValue",
             "GM_getValue",
@@ -95,10 +97,7 @@ export default defineConfig(({ mode }) => {
             "GM_download",
           ],
 
-          connect: [
-            "static1.e621.net",
-            "*",
-          ],
+          "connect": ["static1.e621.net", "*"],
 
           "run-at": "document-start",
         },

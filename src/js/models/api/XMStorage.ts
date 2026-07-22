@@ -1,10 +1,10 @@
 export default class XMStorage {
 
-  public static setValue(name: string, value: any): void {
+  public static setValue (name: string, value: any): void {
     GM_setValue(name, value);
   }
 
-  public static async setValueAsync(name: string, value: any): Promise<void> {
+  public static async setValueAsync (name: string, value: any): Promise<void> {
     try {
       await GM.setValue(name, value);
     } catch (error) {
@@ -17,23 +17,23 @@ export default class XMStorage {
     return GM_getValue<T>(name, defaultValue);
   }
 
-  public static deleteValue(name: string): void {
+  public static deleteValue (name: string): void {
     GM_deleteValue(name);
   }
 
-  public static listValues(): string[] {
+  public static listValues (): string[] {
     return GM_listValues();
   }
 
-  public static addListener(name: string, callback: Tampermonkey.ValueChangeListener): number {
+  public static addListener (name: string, callback: Tampermonkey.ValueChangeListener): number {
     return GM_addValueChangeListener(name, callback);
   }
 
-  public static removeListener(id: number): void {
+  public static removeListener (id: number): void {
     GM_removeValueChangeListener(id);
   }
 
-  public static getResourceText(name: string): any {
+  public static getResourceText (name: string): any {
     return GM_getResourceText(name);
   }
 
