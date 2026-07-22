@@ -1,23 +1,33 @@
 {
-  "typeAcquisition": {
-    "enable": true,
-    "include": [
-      "jquery",
-      "jqueryui",
-      "tampermonkey",
-    ],
-  },
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist/",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+
+    /**
+     * Vite transpiles each file in isolation via esbuild, so cross-file type
+     * elision is not available.
+     */
+    "isolatedModules": true,
+
+    /**
+     * The `target` bump to ES2022 would otherwise flip this to `true`, which
+     * changes class field semantics: declared-but-uninitialized fields would be
+     * `defineProperty`'d to `undefined` after `super()`, clobbering values that
+     * a base constructor assigned. `Component` relies on the old behaviour.
+     */
+    "useDefineForClassFields": false,
+
+    /** Vite owns emit; tsc is only used for type checking. */
+    "noEmit": true,
+
+    "skipLibCheck": true,
     "noImplicitAny": false,
-    "module": "es6",
-    "target": "es6",
-    "moduleResolution": "node", // "bundler",
-    // "types": [
-    //   "jquery",
-    //   "jqueryui",
-    //   "tampermonkey",
-    // ],
-  }
+
+    "types": ["vite/client", "jquery", "jqueryui", "tampermonkey"]
+  },
+  "include": ["src", "vite.config.ts"]
 }

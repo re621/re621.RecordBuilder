@@ -1,5 +1,5 @@
 import ZestyAPI from "@re621/zestyapi";
-import css from "./css/style.module.scss";
+import css from "./css/style.scss?inline";
 
 import { ComponentList, SettingsDialogConfig } from "./js/components/Component";
 import RecordBuilder from "./js/components/RecordBuilder";

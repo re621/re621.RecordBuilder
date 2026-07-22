@@ -80,7 +80,7 @@ export default class LocalStorage {
     get Cache(): Set<string> {
       let data: any;
       try { data = JSON.parse(LocalStorage.get(LocalStorage.Index.d3) || "[]"); }
-      catch (error) {
+      catch {
         console.error("Unable to parse DNP cache (1)");
         LocalStorage.DNP.clear();
         return new Set();
@@ -130,7 +130,7 @@ export default class LocalStorage {
       const value = LocalStorage.get(LocalStorage.Index.b2) || "[]";
       let parsed: string[];
       try { parsed = JSON.parse(value); }
-      catch (error) { return []; }
+      catch { return []; }
       return parsed;
     },
     set TagsDisabled(value: string[]) {

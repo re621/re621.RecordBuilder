@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Semver bump to apply"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/run-checks.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+
+    steps:
+    # A GitHub App token is used rather than GITHUB_TOKEN: it is a bypass actor
+    # on the "Master: No Pushing" and "Tags: No Touching" rulesets, which would
+    # otherwise reject the version commit and the tag.
+    - name: Generate a token
+      id: app-token
+      uses: actions/create-github-app-token@v3
+      with:
+        app-id: ${{ vars.APP_ID }}
+        private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+    # Pinned to `main` rather than the dispatched ref, so releasing from a
+    # feature branch is not possible by accident.
+    - name: Check out main
+      uses: actions/checkout@v7
+      with:
+        ref: main
+        token: ${{ steps.app-token.outputs.token }}
+        fetch-depth: 0
+
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: 'npm'
+
+    - name: Install Project Dependencies
+      run: npm ci
+
+    # Creates the version commit and the tag locally. `.npmrc` sets
+    # `tag-version-prefix=""`, so tags are bare (`6.4.3`, not `v6.4.3`).
+    - name: Bump version
+      id: bump
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        npm version "${{ inputs.bump }}"
+        echo "version=$(npm pkg get version | tr -d '\"')" >> "$GITHUB_OUTPUT"
+
+    # Built after the bump so the userscript header carries the new @version,
+    # and before the push so a failure here leaves nothing published.
+    - name: Build
+      run: npm run build
+
+    - name: Push commit and tag
+      run: git push origin HEAD:main --follow-tags
+
+    # `--generate-notes` groups merged PRs using the categories in
+    # `.github/release.yml`, which key off the PR labels.
+    - name: Create release
+      env:
+        GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        VERSION: ${{ steps.bump.outputs.version }}
+      run: |
+        gh release create "$VERSION" \
+          --title "$VERSION" \
+          --generate-notes \
+          dist/script.user.js \
+          dist/script.meta.js

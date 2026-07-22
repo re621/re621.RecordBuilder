@@ -1,3 +1,5 @@
+@use "../mixins/functions";
+
 /* Generated Form Styles */
 
 @mixin form-element {
@@ -157,7 +159,7 @@ form-section>form-input {
             right: calc(20% + 1.25rem);
 
             &:before {
-                content: unicode("f12a");
+                content: functions.unicode("f12a");
                 font-family: 'Font Awesome 5 Free';
                 font-weight: 900;
                 color: coral;
@@ -217,7 +219,7 @@ form-section>form-input {
 
         /* to hide the checkbox itself */
         input[type=checkbox]+label:before {
-            content: unicode("f0c8");
+            content: functions.unicode("f0c8");
             font-family: "Font Awesome 5 Free";
             display: inline-block;
             letter-spacing: 10px;
@@ -225,7 +227,7 @@ form-section>form-input {
         }
 
         input[type=checkbox]:checked+label:before {
-            content: unicode("f14a");
+            content: functions.unicode("f14a");
         }
 
         label {

@@ -68,7 +68,7 @@ export class Form implements PreparedStructure {
     // Build form elements
     this.element[0].innerHTML = "";
     if (!this.element.attr("id")) Debug.log("WARN: Form.element has no id; giving it a unique id...");
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+     
     const formID = this.element.attr("id") || this.element.uniqueId().attr("id") || "!!NO-FORM-ID-FOUND!!";
 
     for (const entry of this.content) {

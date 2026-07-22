@@ -244,7 +244,7 @@ export default class Component {
     }
 
     try { await this.destroy(); }
-    catch (error) {
+    catch {
       // TODO Error handling
     }
     this.initialized = false;
