@@ -19,7 +19,6 @@ import DMailBuilder from "./js/components/DMailBuilder";
 import ForumBuilder from "./js/components/ForumBuilder";
 import AutoTaggingButtons from "./js/components/AutoTaggingButtons";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
-import AutoClickPosts from "./js/components/AutoClickPosts";
 import FilterOldFeedbacks from "./js/components/FilterOldFeedbacks";
 import CiteUser from "./js/components/CiteUser";
 import RipStaffNotes from "./js/components/RipStaffNotes";
@@ -43,7 +42,6 @@ export default class REMT {
     ReportContentData,
     DMailBuilder,
     ForumBuilder,
-    AutoClickPosts,
     FilterOldFeedbacks,
     CiteUser,
     RipStaffNotes,
@@ -164,7 +162,6 @@ interface ComponentListAnnotated extends Partial<ComponentList> {
     ReportContentData?: ReportContentData,
     DMailBuilder?: DMailBuilder,
     ForumBuilder?: ForumBuilder,
-    AutoClickPosts?: AutoClickPosts,
     FilterOldFeedbacks?: FilterOldFeedbacks,
     CiteUser?: CiteUser,
     RipStaffNotes?: RipStaffNotes,
