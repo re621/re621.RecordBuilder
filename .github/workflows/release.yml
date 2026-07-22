@@ -64,7 +64,7 @@ jobs:
       run: |
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        npm version "${{ inputs.bump }}"
+        npm version "${{ inputs.bump }}" -m "[Release] Version %s"
         echo "version=$(npm pkg get version | tr -d '\"')" >> "$GITHUB_OUTPUT"
 
     # Built after the bump so the userscript header carries the new @version,
