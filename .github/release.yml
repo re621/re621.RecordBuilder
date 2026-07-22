@@ -1,0 +1,21 @@
+# Drives `gh release create --generate-notes` in the release workflow.
+# Categories are matched against the labels on each merged PR, in order; the
+# catch-all must stay last.
+changelog:
+  categories:
+    - title: Features
+      labels:
+        - feature
+        - enhancement
+
+    - title: Bug Fixes
+      labels:
+        - bug
+
+    - title: Documentation
+      labels:
+        - documentation
+
+    - title: Other Changes
+      labels:
+        - "*"

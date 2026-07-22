@@ -6,8 +6,10 @@
   "description": "Moderation toolkit for e621.net",
   "author": "bitWolfy",
   "contributors": [
-    "bitWolfy <@bitWolfy#7932>",
-    "Earlopain <@Earlopain#9703>"
+    "bitWolfy <@bitWolfy>",
+    "Earlopain <@Earlopain>",
+    "Cinder <@sindrake>",
+    "Aacafah <@jmor7854>"
   ],
   "type": "module",
   "main": "./dist/script.user.js",
@@ -16,13 +18,9 @@
   "funding": "https://ko-fi.com/bitwolfy",
   "repository": "github:re621/re621.ModTools",
   "scripts": {
-    "push": "npm version patch && git push --follow-tags",
-    "push-minor": "npm version minor && git push --follow-tags",
-    "increment-patch": "npm version patch --no-git-tag-version",
-    "increment-minor": "npm version minor --no-git-tag-version",
-    "increment-major": "npm version major --no-git-tag-version",
     "dev": "vite build --watch --mode development",
     "build": "tsc --noEmit && vite build",
+    "bundle": "vite build",
     "typecheck": "tsc --noEmit",
     "eslint": "eslint .",
     "eslint:fix": "eslint . --fix"

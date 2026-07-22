@@ -1,0 +1,95 @@
+name: Checks
+
+# Reusable: called by both `ci.yml` (on PRs) and `release.yml`, so a release
+# runs exactly the same gate a PR does.
+#
+# Each check is its own job so a failure is attributable at a glance, and so
+# they run in parallel.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out the Repository
+      uses: actions/checkout@v7
+
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: 'npm'
+
+    - name: Install Project Dependencies
+      run: npm ci
+
+    - name: Lint
+      run: npm run eslint
+
+  typecheck:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out the Repository
+      uses: actions/checkout@v7
+
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: 'npm'
+
+    - name: Install Project Dependencies
+      run: npm ci
+
+    - name: Typecheck
+      run: npm run typecheck
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out the Repository
+      uses: actions/checkout@v7
+
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: 'npm'
+
+    - name: Install Project Dependencies
+      run: npm ci
+
+    # `bundle` rather than `build`, so `tsc` does not run again here -- a type
+    # error should turn the `typecheck` job red, not this one.
+    - name: Build
+      run: npm run bundle
+
+  labeled:
+    # No PR context on `push`, or when called from the release workflow.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Require a feature or bug label
+      uses: actions/github-script@v9
+      with:
+        script: |
+          const required = ["feature", "bug"];
+          const applied = context.payload.pull_request.labels.map((label) => label.name);
+          const matched = applied.filter((label) => required.includes(label));
+
+          if (matched.length === 0) {
+            core.setFailed(
+              `This PR needs one of the following labels: ${required.join(", ")}.\n` +
+              `Currently applied: ${applied.join(", ") || "(none)"}`
+            );
+          } else {
+            core.info(`Found required label: ${matched.join(", ")}`);
+          }

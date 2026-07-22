@@ -41,19 +41,27 @@ Produces `dist/script.user.js` (minified, with metadata header) and `dist/script
 
 ## Releasing
 
-```sh
-npm run push       # bumps the patch version, tags, and pushes
-```
+Run the **Release** workflow from the Actions tab and pick a bump (`patch`, `minor`,
+`major`). It re-runs the checks, bumps `package.json`, tags, builds, and publishes a
+GitHub Release with both artifacts attached.
 
-Then publish a GitHub Release for the new tag. CI builds and attaches both artifacts.
-Use `npm run push-minor` for a minor bump.
+Release notes are generated from the PRs merged since the last tag and grouped by label,
+per `.github/release.yml`. Do not tag or bump versions by hand — `main` and tags are both
+protected, and the workflow is the only thing with a bypass.
+
+## Contributing
+
+`main` is protected; changes land via PR. Every PR needs either a `feature` or a `bug`
+label — CI enforces it, and the label decides which section of the changelog the PR
+appears under.
 
 ## Scripts
 
 | Script | Purpose |
 | --- | --- |
 | `dev` | Watch build + injector |
-| `build` | Typecheck and bundle for release |
+| `build` | Typecheck, then bundle for release |
+| `bundle` | Bundle only — used by CI, which typechecks in its own job |
 | `typecheck` | `tsc --noEmit` |
 | `eslint` / `eslint:fix` | Lint |
 
