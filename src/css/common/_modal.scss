@@ -1,3 +1,5 @@
+@use "../mixins/mixins";
+
 /* Modal Helper Styles */
 div#modal-container {
     position: fixed;
@@ -103,7 +105,7 @@ div#modal-container {
                 margin-top: -1em;
             }
 
-            @include scrollbars;
+            @include mixins.scrollbars;
         }
     }
 

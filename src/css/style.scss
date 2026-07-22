@@ -1,8 +1,8 @@
 // Common mixins and functions
-@import "mixins/!utility";
+@use "mixins";
 
 // Common / shared structure styles
-@import "common/!common";
+@use "common";
 
 // Component-specific styles
-@import "components/!modules";
+@use "components";

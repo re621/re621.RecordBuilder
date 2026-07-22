@@ -118,7 +118,7 @@ export default class Post {
   public static tryFromThumbnail($element: JQuery<HTMLElement>): Post | null {
     try {
       return this.fromThumbnail($element);
-    } catch (error) {
+    } catch {
       return null;
     }
   }

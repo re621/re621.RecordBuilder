@@ -3,27 +3,28 @@ name: Build Project
 on:
   release:
     types: [published]
-    
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Check out the Repository
-      uses: actions/checkout@v3
-      
-    - name: Fetch the latest Git tag
-      uses: little-core-labs/get-git-tag@v3.0.2
+      uses: actions/checkout@v7
 
     - name: Setup Node
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v7
       with:
-        node-version: 16
+        node-version: 24
         cache: 'npm'
-        
+
     - name: Install Project Dependencies
       run: npm ci
 
+    - name: Lint
+      run: npm run eslint
+
+    # `build` runs `tsc --noEmit` before bundling, so this covers typechecking.
     - name: Build
       run: npm run build
 
@@ -36,4 +37,3 @@ jobs:
         omitBody: true
         prerelease: false
         token: ${{ secrets.GITHUB_TOKEN }}
-        
