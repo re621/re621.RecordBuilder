@@ -79,14 +79,14 @@ export default class RecordBuilder extends Component {
           const reason = Records.Reasons[prebuilt.reason];
 
           reasonSelector.val(prebuilt.reason);
-          reasonInput.val(reason.text).trigger("remt:input", true);
+          reasonInput.val(reason.text).trigger("rerb:input", true);
 
           container.find("button.rules-button").removeClass("active");
           for (const rule of [prebuilt.rules])
             container
               .find("button.rules-button[name='" + rule + "']")
               .addClass("active");
-          container.trigger("remt:buttons", true);
+          container.trigger("rerb:buttons", true);
 
           this.generateRecordText();
 
@@ -116,16 +116,16 @@ export default class RecordBuilder extends Component {
 
     reasonSelector
       .appendTo(reasonContainer)
-      .on("change remt:change", (event, preventChange) => {
+      .on("change rerb:change", (event, preventChange) => {
         const reason = Records.Reasons[reasonSelector.val() + ""];
-        reasonInput.val(reason.text || "").trigger("remt:input", preventChange);
+        reasonInput.val(reason.text || "").trigger("rerb:input", preventChange);
 
         container.find("button.rules-button").removeClass("active");
         for (const rule of [reason.rules])
           container
             .find("button.rules-button[name='" + rule + "']")
             .addClass("active");
-        container.trigger("remt:buttons", true);
+        container.trigger("rerb:buttons", true);
 
         this.generateRecordText();
       });
@@ -144,10 +144,10 @@ export default class RecordBuilder extends Component {
       .on("input", (event, preventChange) => {
         clearTimeout(reasonInputTimer);
         reasonInputTimer = window.setTimeout(() => {
-          reasonInput.trigger("remt:input", preventChange);
+          reasonInput.trigger("rerb:input", preventChange);
         }, 200);
       })
-      .on("propertychange remt:input", (event, preventChange) => {
+      .on("propertychange rerb:input", (event, preventChange) => {
         container.data("reason", reasonInput.val() + "");
         if (!preventChange) this.generateRecordText();
       });
@@ -210,11 +210,11 @@ export default class RecordBuilder extends Component {
           const button = $(event.currentTarget);
           button.toggleClass("active");
 
-          container.trigger("remt:buttons");
+          container.trigger("rerb:buttons");
         });
     }
 
-    container.on("remt:buttons", (event, preventChange) => {
+    container.on("rerb:buttons", (event, preventChange) => {
       const buttons: string[] = [];
       for (const btn of ruleWrapper.find("button.active"))
         buttons.push((btn as HTMLInputElement).name);

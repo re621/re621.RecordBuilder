@@ -15,7 +15,7 @@ export default class ErrorHandler {
     );
     const textarea = $("<textarea>").val(
       [
-        `REMT v.${Script.version} for ${Script.handler.name} v.${Script.handler.version}`,
+        `RecordBuilder v.${Script.version} for ${Script.handler.name} v.${Script.handler.version}`,
         window.navigator.userAgent,
         message,
         ...(error && error instanceof Error

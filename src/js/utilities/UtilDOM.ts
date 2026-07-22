@@ -17,7 +17,7 @@ export class UtilDOM {
 
   /** Sets up a container to load modals into */
   public static setupDialogContainer (): void {
-    $("<div>").attr("id", "remt-container").prependTo("body");
+    $("<div>").attr("id", "rerb-container").prependTo("body");
   }
 
   protected static readonly SETTINGS_TARGET: string = ".nav-tools";
@@ -65,7 +65,7 @@ export class UtilDOM {
 
     if (config.attr === undefined) config.attr = {};
 
-    const $tab = $(`<li class="nav-remt-${config.id}">`)[
+    const $tab = $(`<li class="nav-rerb-${config.id}">`)[
       prepend ? "prependTo" : "appendTo"
     ](target);
     const $link = $("<a>")
