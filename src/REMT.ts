@@ -17,7 +17,6 @@ import ReportContentData from "./js/components/ReportContentData";
 import DMailBuilder from "./js/components/DMailBuilder";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
 import CiteUser from "./js/components/CiteUser";
-import RipStaffNotes from "./js/components/RipStaffNotes";
 
 export default class REMT {
 
@@ -36,7 +35,6 @@ export default class REMT {
     ReportContentData,
     DMailBuilder,
     CiteUser,
-    RipStaffNotes,
   ];
 
   public async run(): Promise<void> {
@@ -152,5 +150,4 @@ interface ComponentListAnnotated extends Partial<ComponentList> {
     ReportContentData?: ReportContentData,
     DMailBuilder?: DMailBuilder,
     CiteUser?: CiteUser,
-    RipStaffNotes?: RipStaffNotes,
 }
