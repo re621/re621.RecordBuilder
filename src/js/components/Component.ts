@@ -1,6 +1,5 @@
 import REMT from "../../REMT";
 import XM from "../models/api/XM";
-import KeybindManager, { Keybind, ResponseFunction } from "../models/data/Keybinds";
 import Page from "../models/data/Page";
 import Debug from "../models/Debug";
 import { JsonStrictObject } from "../models/JsonTypes";
@@ -49,8 +48,6 @@ export default class Component {
 	 * The current values of `Settings`; used to minimize reading from storage.
 	 */
   private SettingsCache: Settings;
-
-  public Keybinds: KeybindDefinition[] = [];
 
   public constructor(options: ComponentOptions = {}) {
 
@@ -226,7 +223,6 @@ export default class Component {
       ErrorHandler.write(`[${this.name}] Fatal crash during "create"`, error);
       return;
     }
-    this.resetHotkeys();
     this.initialized = true;
     this.trigger("create");
   }
@@ -249,38 +245,6 @@ export default class Component {
     }
     this.initialized = false;
     this.trigger("destroy");
-  }
-
-  public async resetHotkeys(): Promise<void> {
-    const keyMeta: string[] = [];
-    const keybindObj: Keybind[] = [];
-
-    const enabled = this.constraintMatches && this.Settings.enabled;
-    for (const keybind of this.Keybinds) {
-      const meta = this.getName() + "." + keybind.keys;
-
-      const keys = (this.Settings[keybind.keys] as string).split("|");
-      if (keybind.ignoreShift) {
-        // This is dumb, but it works for most cases
-        // The function will be executed even if shift is also pressed
-        for (const key of [...keys]) keys.push("shift+" + key);
-      }
-
-      keybindObj.push({
-        keys: keys,
-        fnct: keybind.response,
-        bindMeta: meta,
-        enabled: enabled && (!keybind.page || Page.matches(keybind.page)),
-        element: keybind.element,
-        selector: keybind.selector,
-        holdable: keybind.holdable,
-      });
-
-      keyMeta.push(meta);
-    }
-
-    KeybindManager.unregister(keyMeta);
-    KeybindManager.register(keybindObj);
   }
 
   /** Execute all handlers for the specified component event */
@@ -388,30 +352,6 @@ export default class Component {
                  value="${this.Settings[setting]}" />
         </label>`;
   }
-  protected simpleSettingsTextArea(
-    setting: keyof typeof this.Settings/* string */,
-    label?: string,
-    title?: string,
-    options: {
-      maxlength?: number,
-      minlength?: number,
-      placeholder?: string,
-    }  = {}) {
-    const { maxlength, minlength, placeholder } = options;
-    return `
-        <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
-          ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
-          &nbsp;
-          <textarea
-            id="${this.settingsIdPrefix}${setting}"
-            name="${this.settingsIdPrefix}${setting}"
-            ${(minlength !== undefined) ? `minlength="${minlength}"` : ""}
-            ${(maxlength !== undefined) ? `maxlength="${maxlength}"` : ""}
-            ${placeholder ? `placeholder="${placeholder}"` : ""}>` +
-            `${this.Settings[setting]}`+
-          `</textarea>
-        </label>`;
-  }
   protected simpleSettingsInputText(
     setting: keyof typeof this.Settings/* string */,
     label?: string,
@@ -495,14 +435,4 @@ export type JSONObject = JsonStrictObject;
 
 export interface Settings extends JSONObject {
     enabled: boolean;
-}
-
-interface KeybindDefinition {
-    keys: string;               // Key the triggers the function
-    response: ResponseFunction; // Function that is executed when the key is pressed
-    element?: string;           // Element to which the listener gets bound. Defaults to `document`
-    selector?: string;          // Selector within the element for deferred listeners. Defaults to `null`
-    page?: RegExp | RegExp[];   // Pages on which the shortcuts must work. Leave blank for all.
-    ignoreShift?: boolean;      // If true, the hotkey will work regardless if it's accompanied by a shift
-    holdable?: boolean;         // If true, the function will run repeatedly as long as the key is held
 }

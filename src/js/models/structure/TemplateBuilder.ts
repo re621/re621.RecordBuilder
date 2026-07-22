@@ -490,7 +490,7 @@ export class TemplateBuilder {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    Danbooru.notice("Saved templates.json");
+    Danbooru.Toast.notice("Saved templates.json");
   }
 
   private importFromFile(): void {
@@ -510,11 +510,11 @@ export class TemplateBuilder {
     try {
       parsed = JSON.parse(text);
     } catch {
-      Danbooru.error("Invalid JSON file");
+      Danbooru.Toast.alert("Invalid JSON file");
       return;
     }
     if (!Array.isArray(parsed)) {
-      Danbooru.error("Expected an array of templates");
+      Danbooru.Toast.alert("Expected an array of templates");
       return;
     }
 
@@ -533,7 +533,7 @@ export class TemplateBuilder {
     this.renderRow();
     this.refreshChips();
     this.refreshForm();
-    Danbooru.notice(`Imported ${additions.length} template${additions.length === 1 ? "" : "s"}`);
+    Danbooru.Toast.notice(`Imported ${additions.length} template${additions.length === 1 ? "" : "s"}`);
   }
 
   // #endregion

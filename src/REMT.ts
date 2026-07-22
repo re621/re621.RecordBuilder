@@ -3,7 +3,6 @@ import css from "./css/style.scss?inline";
 
 import { ComponentList, SettingsDialogConfig } from "./js/components/Component";
 import RecordBuilder from "./js/components/RecordBuilder";
-import TicketData from "./js/components/TicketData";
 import TicketReasons from "./js/components/TicketReasons";
 import AppealReasons from "./js/components/AppealReasons";
 import Page, { IgnoredPages } from "./js/models/data/Page";
@@ -13,16 +12,8 @@ import Debug from "./js/models/Debug";
 import PageObserver from "./js/models/structure/PageObserver";
 import ErrorHandler from "./js/utilities/ErrorHandler";
 import Util from "./js/utilities/Util";
-import DMailToStaffNote from "./js/components/DMailToStaffNote";
-import ReportContentData from "./js/components/ReportContentData";
 import DMailBuilder from "./js/components/DMailBuilder";
-import ForumBuilder from "./js/components/ForumBuilder";
-import AutoTaggingButtons from "./js/components/AutoTaggingButtons";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
-import AutoClickPosts from "./js/components/AutoClickPosts";
-import FilterOldFeedbacks from "./js/components/FilterOldFeedbacks";
-import CiteUser from "./js/components/CiteUser";
-import RipStaffNotes from "./js/components/RipStaffNotes";
 
 export default class REMT {
 
@@ -31,22 +22,13 @@ export default class REMT {
   public static API: ZestyAPI;
 
   private loadOrder = [
-    AutoTaggingButtons,
     RecordBuilder,
 
-    TicketData,
     TicketReasons,
 
     AppealReasons,
 
-    DMailToStaffNote,
-    ReportContentData,
     DMailBuilder,
-    ForumBuilder,
-    AutoClickPosts,
-    FilterOldFeedbacks,
-    CiteUser,
-    RipStaffNotes,
   ];
 
   public async run(): Promise<void> {
@@ -152,20 +134,11 @@ export default class REMT {
 new REMT().run();
 
 interface ComponentListAnnotated extends Partial<ComponentList> {
-    AutoTaggingButtons?: AutoTaggingButtons,
     RecordBuilder?: RecordBuilder,
 
-    TicketData?: TicketData,
     TicketReasons?: TicketReasons,
 
     AppealReasons?: AppealReasons,
 
-    DMailToStaffNote?: DMailToStaffNote,
-    ReportContentData?: ReportContentData,
     DMailBuilder?: DMailBuilder,
-    ForumBuilder?: ForumBuilder,
-    AutoClickPosts?: AutoClickPosts,
-    FilterOldFeedbacks?: FilterOldFeedbacks,
-    CiteUser?: CiteUser,
-    RipStaffNotes?: RipStaffNotes,
 }

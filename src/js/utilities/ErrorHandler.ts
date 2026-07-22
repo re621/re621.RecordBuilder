@@ -48,11 +48,4 @@ export default class ErrorHandler {
       .append(textarea);
   }
 
-  /**
-     * @deprecated
-     */
-  public static async log(_module: "ModuleController" | "DOM" | string, message: string, error?: Error): Promise<void> {
-    return this.write(message, error);
-  }
-
 }
