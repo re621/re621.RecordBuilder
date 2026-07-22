@@ -249,7 +249,7 @@ export const PageDefinition = {
   // },
 
   // Custom
-  pluginSettings: /^\/plugins\/remt.*/,
+  pluginSettings: /^\/plugins\/rerb.*/,
 };
 type RegExpList = {
   [name: string]: RegExp | RegExpList;

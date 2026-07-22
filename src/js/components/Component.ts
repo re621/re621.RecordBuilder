@@ -2,7 +2,7 @@ import REMT from "../../REMT";
 import XM from "../models/api/XM";
 import Page from "../models/data/Page";
 import Debug from "../models/Debug";
-import { JsonStrictObject } from "../models/JsonTypes";
+import { JsonObject, JsonValue } from "../models/JsonTypes";
 import { DialogConfig } from "../models/structure/DialogForm";
 import PageObserver from "../models/structure/PageObserver";
 import ErrorHandler from "../utilities/ErrorHandler";
@@ -307,9 +307,9 @@ export default class Component {
   /** Execute all handlers for the specified component event */
   public trigger (
     event: string,
-    data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+    data?: JsonValue,
   ): void {
-    $(document).trigger(`remt.${this.name}.${event}`, data);
+    $(document).trigger(`rerb.${this.name}.${event}`, data);
   }
 
   /**
@@ -320,12 +320,12 @@ export default class Component {
     event: string,
     handler: (
       event: JQuery.TriggeredEvent,
-      data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+      data?: JsonValue,
     ) => void,
   ): number {
     const eventList = event.split(" ");
     for (const one of eventList)
-      $(document).on(`remt.${this.name}.${one}.${this.eventIndex}`, handler);
+      $(document).on(`rerb.${this.name}.${one}.${this.eventIndex}`, handler);
     return this.eventIndex++;
   }
 
@@ -334,16 +334,16 @@ export default class Component {
     event: string,
     handler: (
       event: JQuery.TriggeredEvent,
-      data?: PrimitiveType | PrimitiveType[] | PrimitiveMap,
+      data?: JsonValue,
     ) => void,
   ): void {
-    $(document).one(`remt.${this.name}.${event}`, handler);
+    $(document).one(`rerb.${this.name}.${event}`, handler);
   }
 
   /** Detaches handlers from the specified component event */
   public off (event: string, eventID?: number): void {
     $(document).off(
-      `remt.${this.name}.${event}` + (eventID ? `.${eventID}` : ""),
+      `rerb.${this.name}.${event}` + (eventID ? `.${eventID}` : ""),
     );
   }
 
@@ -351,22 +351,6 @@ export default class Component {
     return this.name;
   }
 
-  public updateContentHeader (
-    headers: { [name: string]: boolean },
-    selector = "body",
-  ) {
-    const content = $(selector);
-
-    for (const [name, value] of Object.entries(headers))
-      setContentParameter(name, value);
-
-    function setContentParameter (name: string, value: boolean): void {
-      if (value) content.attr(name, "true");
-      else content.removeAttr(name);
-    }
-  }
-
-  // #region Subclass Sandbox
   private _settingsMenuDialogParameters?: SettingsDialogConfig;
   public get settingsMenuDialogParameters () {
     return this._settingsMenuDialogParameters;
@@ -378,113 +362,6 @@ export default class Component {
     this._settingsMenuDialogParameters = v;
     this.trigger("settingsConfigured");
   }
-
-  protected resetSettings () {
-    for (const [k, v] of Object.entries(this.SettingsDefaults)) {
-      this.Settings[k] = v;
-    }
-  }
-
-  protected get prettyPrintName () {
-    return this.name.replace(/(?<=[a-z])[A-Z]/g, " $&");
-  }
-
-  protected get settingsDialogTitle () {
-    return `${this.prettyPrintName} Settings`;
-  }
-
-  protected get settingsIdPrefix () {
-    return `${this.prettyPrintName.replace(/\s+/g, "-")}-setting-`;
-  }
-
-  protected handleResetSettingsDialogElement (e: FormData, forceConfirm = true) {
-    if (
-      e.get(`${this.settingsIdPrefix}resetSettings`) === "true"
-      && (!forceConfirm
-        || confirm(`Reset ${this.settingsDialogTitle} to defaults?`))
-    ) {
-      this.resetSettings();
-      return true;
-    }
-    return false;
-  }
-
-  protected get resetSettingsDialogElement () {
-    return `<label for="${this.settingsIdPrefix}resetSettings" title="Reset settings to defaults?">Reset<input type="checkbox" id="${this.settingsIdPrefix}resetSettings" name="${this.settingsIdPrefix}resetSettings" value="true" /></label>`;
-  }
-
-  protected simpleSettingsCheckbox (
-    setting: keyof typeof this.Settings /* string */,
-    label?: string,
-    title?: string,
-  ) {
-    return /* html */ `
-        <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
-          ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
-          &nbsp;
-          <input type="checkbox"
-                 id="${this.settingsIdPrefix}${setting}"
-                 name="${this.settingsIdPrefix}${setting}"
-                 value="true"
-                 ${this.Settings[setting] ? " checked" : ""} />
-        </label>`;
-  }
-
-  protected simpleSettingsNumber (
-    setting: keyof typeof this.Settings /* string */,
-    label?: string,
-    title?: string,
-    options: {
-      max?: number;
-      min?: number;
-      placeholder?: string;
-      step?: number | "any";
-    } = { step: 1 },
-  ) {
-    options.step ??= 1;
-    const { max, min, placeholder, step } = options;
-    return /* html */ `
-        <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
-          ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
-          &nbsp;
-          <input type="number"
-                 id="${this.settingsIdPrefix}${setting}"
-                 name="${this.settingsIdPrefix}${setting}"
-                 ${min !== undefined ? `min="${min}"` : ""}
-                 ${max !== undefined ? `max="${max}"` : ""}
-                 ${step !== undefined ? `step="${step}"` : ""}
-                 ${placeholder ? `placeholder="${placeholder}"` : ""}
-                 value="${this.Settings[setting]}" />
-        </label>`;
-  }
-
-  protected simpleSettingsInputText (
-    setting: keyof typeof this.Settings /* string */,
-    label?: string,
-    title?: string,
-    options: {
-      maxlength?: number;
-      minlength?: number;
-      placeholder?: string;
-      required?: boolean;
-    } = {},
-  ) {
-    const { maxlength, minlength, placeholder, required } = options;
-    return /* html */ `
-        <label for="${this.settingsIdPrefix}${setting}"${title ? ` title="${title}"` : ""}>
-          ${label ?? `${setting[0].toUpperCase()}${(setting as string).slice(1).replace(/(?<=[a-z])[A-Z]/g, " $&")}?`}
-          &nbsp;
-          <input type="text"
-                 id="${this.settingsIdPrefix}${setting}"
-                 name="${this.settingsIdPrefix}${setting}"
-                 ${minlength !== undefined ? `minlength="${minlength}"` : ""}
-                 ${maxlength !== undefined ? `maxlength="${maxlength}"` : ""}
-                 ${placeholder ? `placeholder="${placeholder}"` : ""}
-                 ${required ? "required" : ""}
-                 value="${this.Settings[setting]}" />
-        </label>`;
-  }
-  // #endregion Subclass Sandbox
 }
 export type SettingsDialogConfig = {
   elements: JQuery<HTMLElement>[];
@@ -536,13 +413,6 @@ export interface ComponentList {
   [name: string]: Component;
 }
 
-export type PrimitiveType = string | number | boolean;
-export type PrimitiveMap = {
-  [prop: string]: PrimitiveType | PrimitiveType[];
-};
-
-export type JSONObject = JsonStrictObject;
-
-export interface Settings extends JSONObject {
+export interface Settings extends JsonObject {
   enabled: boolean;
 }

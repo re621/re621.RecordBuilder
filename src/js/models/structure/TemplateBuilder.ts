@@ -1,10 +1,10 @@
-import { JSONObject } from "../../components/Component";
+import { JsonObject } from "../JsonTypes";
 import Danbooru from "../api/Danbooru";
 import { IconName, makeIcon } from "../../utilities/UtilIcons";
 import { Confirm } from "./Confirm";
 import Modal from "./Modal";
 
-export interface TemplateData extends JSONObject {
+export interface TemplateData extends JsonObject {
   title: string;
   body: string;
 }
@@ -78,7 +78,10 @@ export class TemplateBuilder {
     this.rowEl = undefined;
   }
 
+
+  // ============================== //
   // #region Host row
+  // ============================== //
 
   private renderRow (): void {
     if (!this.rowEl) return;
@@ -133,7 +136,9 @@ export class TemplateBuilder {
 
   // #endregion
 
+  // ============================== //
   // #region Manager modal
+  // ============================== //
 
   private openManager (): void {
     const root = document.createElement("div");
@@ -412,7 +417,9 @@ export class TemplateBuilder {
 
   // #endregion
 
+  // ============================== //
   // #region Mutations
+  // ============================== //
 
   private updateTemplate (index: number, patch: Partial<TemplateData>): void {
     const current = this.config.getTemplates();
@@ -584,7 +591,9 @@ export class TemplateBuilder {
 
   // #endregion
 
+  // ============================== //
   // #region UI helpers
+  // ============================== //
 
   private iconButton (
     icon: IconName,

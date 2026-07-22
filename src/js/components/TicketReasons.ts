@@ -7,7 +7,6 @@ import {
 import { html } from "../utilities/HtmlTemplate";
 import Component from "./Component";
 
-// #region Type Stuff
 interface AtypicalButton extends TemplateData {
   /** Legacy field kept for backward compatibility with stored data. */
   text: string;
@@ -26,7 +25,7 @@ type Settings = {
   insertMode: "replace" | "insert";
   greeting: string;
 };
-// #endregion Type Stuff
+
 
 const DEFAULT_GREETING = "Hi %reporterName%,\n\n";
 

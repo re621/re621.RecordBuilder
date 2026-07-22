@@ -22,12 +22,4 @@ export default class Util {
       }, time);
     });
   }
-
-  /** Takes in an object, and returns a regular expression with its keys */
-  public static getKeyRegex (object: any): RegExp {
-    const result: string[] = [];
-    for (const key of Object.keys(object))
-      result.push(key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    return new RegExp(result.join("|"), "gi");
-  }
 }
