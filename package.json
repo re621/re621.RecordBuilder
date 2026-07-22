@@ -2,7 +2,7 @@
   "name": "rb621",
   "displayName": "RE621 Record Builder",
   "namespace": "rb621.cnd.pet",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Moderation toolkit for e621.net",
   "author": "bitWolfy",
   "contributors": [
