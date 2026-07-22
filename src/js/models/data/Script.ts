@@ -10,13 +10,13 @@ export default class Script {
   }
   public static url = {
     website: "https://re621.app",
-    repo: "https://github.com/re621/re621.ModTools",
-    issues: "https://github.com/re621/re621.ModTools/issues",
+    repo: "https://github.com/re621/re621.RecordBuilder",
+    issues: "https://github.com/re621/re621.RecordBuilder/issues",
     thread: "https://e621.net/forum_topics/25872",
-    latest: "https://api.github.com/repos/re621/re621.ModTools/releases/latest",
+    latest: "https://api.github.com/repos/re621/re621.RecordBuilder/releases/latest",
     kofi: "https://ko-fi.com/bitWolfy",
   }
-  public static userAgent = "re621.ModTools/" + this.trimVersion(Script.version);
+  public static userAgent = "re621.RecordBuilder/" + this.trimVersion(Script.version);
 
   private static trimVersion(value: string): string {
     const match = value.match(/(\d\.\d+)\.\d+/);

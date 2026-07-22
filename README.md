@@ -1,4 +1,4 @@
-# RE621 Mod Tools
+# RE621 Record Builder
 
 A Tampermonkey userscript adding moderation tooling to e621.net.
 
@@ -25,7 +25,7 @@ One-time setup:
 After that: edit → save → refresh the page. The rebuild is automatic (~0.4s); there is no
 HMR, so the refresh is manual.
 
-The injector is named `RE621 Mod Tools (Injector)` and pinned to version `10.0.0`, so it
+The injector is named `RE621 Record Builders (Injector)` and pinned to version `10.0.0`, so it
 installs alongside a real copy of the script and is never auto-updated over. Its
 `@require` path is absolute and machine-specific, which is why `dist/` is gitignored and
 the file is regenerated on every dev build.
