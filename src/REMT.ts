@@ -13,7 +13,6 @@ import Debug from "./js/models/Debug";
 import PageObserver from "./js/models/structure/PageObserver";
 import ErrorHandler from "./js/utilities/ErrorHandler";
 import Util from "./js/utilities/Util";
-import ReportContentData from "./js/components/ReportContentData";
 import DMailBuilder from "./js/components/DMailBuilder";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
 
@@ -31,7 +30,6 @@ export default class REMT {
 
     AppealReasons,
 
-    ReportContentData,
     DMailBuilder,
   ];
 
@@ -145,6 +143,5 @@ interface ComponentListAnnotated extends Partial<ComponentList> {
 
     AppealReasons?: AppealReasons,
 
-    ReportContentData?: ReportContentData,
     DMailBuilder?: DMailBuilder,
 }
