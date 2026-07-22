@@ -3,7 +3,6 @@ import css from "./css/style.scss?inline";
 
 import { ComponentList, SettingsDialogConfig } from "./js/components/Component";
 import RecordBuilder from "./js/components/RecordBuilder";
-import TicketData from "./js/components/TicketData";
 import TicketReasons from "./js/components/TicketReasons";
 import AppealReasons from "./js/components/AppealReasons";
 import Page, { IgnoredPages } from "./js/models/data/Page";
@@ -25,7 +24,6 @@ export default class REMT {
   private loadOrder = [
     RecordBuilder,
 
-    TicketData,
     TicketReasons,
 
     AppealReasons,
@@ -138,7 +136,6 @@ new REMT().run();
 interface ComponentListAnnotated extends Partial<ComponentList> {
     RecordBuilder?: RecordBuilder,
 
-    TicketData?: TicketData,
     TicketReasons?: TicketReasons,
 
     AppealReasons?: AppealReasons,

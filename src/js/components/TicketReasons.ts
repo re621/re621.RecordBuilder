@@ -41,7 +41,6 @@ export default class TicketReasons extends Component {
     super({
       constraint: PageDefinition.tickets.view,
       waitForDOM: "textarea[name='ticket[response]']",
-      dependencies: ["TicketData"],
     });
     this.isEnabled = User.isModerator || User.isAdmin;
   }
