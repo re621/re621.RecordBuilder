@@ -17,7 +17,6 @@ import DMailToStaffNote from "./js/components/DMailToStaffNote";
 import ReportContentData from "./js/components/ReportContentData";
 import DMailBuilder from "./js/components/DMailBuilder";
 import ForumBuilder from "./js/components/ForumBuilder";
-import AutoTaggingButtons from "./js/components/AutoTaggingButtons";
 import { MultiDialogForm } from "./js/models/structure/MultiDialogForm";
 import FilterOldFeedbacks from "./js/components/FilterOldFeedbacks";
 import CiteUser from "./js/components/CiteUser";
@@ -30,7 +29,6 @@ export default class REMT {
   public static API: ZestyAPI;
 
   private loadOrder = [
-    AutoTaggingButtons,
     RecordBuilder,
 
     TicketData,
@@ -150,7 +148,6 @@ export default class REMT {
 new REMT().run();
 
 interface ComponentListAnnotated extends Partial<ComponentList> {
-    AutoTaggingButtons?: AutoTaggingButtons,
     RecordBuilder?: RecordBuilder,
 
     TicketData?: TicketData,
