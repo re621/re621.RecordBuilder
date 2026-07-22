@@ -21,9 +21,8 @@
         "increment-patch": "npm version patch --no-git-tag-version",
         "increment-minor": "npm version minor --no-git-tag-version",
         "increment-major": "npm version major --no-git-tag-version",
-        "dev": "vite",
+        "dev": "vite build --watch --mode development",
         "build": "tsc --noEmit && vite build",
-        "preview": "vite preview",
         "typecheck": "tsc --noEmit",
         "eslint": "eslint .",
         "eslint:fix": "eslint . --fix"
