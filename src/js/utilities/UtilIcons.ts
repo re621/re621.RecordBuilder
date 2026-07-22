@@ -1,5 +1,5 @@
 /**
- * Lucide icons used by RE621 Mod Tools.
+ * Lucide icons used by RE621 Record Builder.
  * Lucide is licensed under ISC. See https://lucide.dev
  */
 

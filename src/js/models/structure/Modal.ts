@@ -214,7 +214,7 @@ export default class Modal {
 	 */
   private static ensureModalContainer() {
     if (!document.querySelector("#modal-container")) {
-      console.log("%c[RE621.ModTools]%c: no re621 detected; manually creating 'div#modal-container'...", "color: maroon", "color: unset");
+      console.log("%c[RE621.RB]%c: no rb621 detected; manually creating 'div#modal-container'...", "color: maroon", "color: unset");
       $("<div>").attr("id", "modal-container").prependTo("div#page");
     }
   }

@@ -1,7 +1,7 @@
 {
-  "name": "mod621",
-  "displayName": "RE621 Mod Tools",
-  "namespace": "mod621.bitwolfy.com",
+  "name": "rb621",
+  "displayName": "RE621 Record Builder",
+  "namespace": "rb621.cnd.pet",
   "version": "6.4.2",
   "description": "Moderation toolkit for e621.net",
   "author": "bitWolfy",
@@ -14,9 +14,9 @@
   "type": "module",
   "main": "./dist/script.user.js",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/re621/re621.ModTools",
+  "homepage": "https://github.com/re621/re621.RecordBuilder",
   "funding": "https://ko-fi.com/bitwolfy",
-  "repository": "github:re621/re621.ModTools",
+  "repository": "github:re621/re621.RecordBuilder",
   "scripts": {
     "dev": "vite build --watch --mode development",
     "build": "tsc --noEmit && vite build",
