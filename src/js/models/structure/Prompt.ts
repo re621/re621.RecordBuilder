@@ -1,22 +1,23 @@
 import Modal from "./Modal";
 
 export interface PromptOptions {
-	title?: string;
-	placeholder?: string;
-	defaultValue?: string;
-	confirmLabel?: string;
-	cancelLabel?: string;
+  title?: string;
+  placeholder?: string;
+  defaultValue?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
 }
 
 /**
  * A single-line text input dialog. Resolves the entered string on submit, null on cancel or close.
  */
 export class Prompt extends Modal {
-
   private _promise: Promise<string | null>;
-  public get promise(): Promise<string | null> { return this._promise; }
+  public get promise (): Promise<string | null> {
+    return this._promise;
+  }
 
-  constructor(message: string, opts: PromptOptions = {}) {
+  constructor (message: string, opts: PromptOptions = {}) {
     super({
       title: opts.title ?? "Prompt",
       autoOpen: true,
@@ -47,7 +48,10 @@ export class Prompt extends Modal {
     });
   }
 
-  private static buildBody(message: string, opts: PromptOptions): JQuery<HTMLElement> {
+  private static buildBody (
+    message: string,
+    opts: PromptOptions,
+  ): JQuery<HTMLElement> {
     const $root = $("<form>").addClass("prompt");
     $("<div>").addClass("prompt__message").text(message).appendTo($root);
     $("<input>")
@@ -58,18 +62,21 @@ export class Prompt extends Modal {
 
     const $buttons = $("<div>").addClass("prompt__buttons").appendTo($root);
     $("<button>")
-      .attr({ type: "button", "data-prompt-action": "cancel" })
+      .attr({ "type": "button", "data-prompt-action": "cancel" })
       .text(opts.cancelLabel ?? "Cancel")
       .appendTo($buttons);
     $("<button>")
-      .attr({ type: "submit", "data-prompt-action": "confirm" })
+      .attr({ "type": "submit", "data-prompt-action": "confirm" })
       .text(opts.confirmLabel ?? "Submit")
       .appendTo($buttons);
 
     return $root;
   }
 
-  public static ask(message: string, opts?: PromptOptions): Promise<string | null> {
+  public static ask (
+    message: string,
+    opts?: PromptOptions,
+  ): Promise<string | null> {
     return new Prompt(message, opts).promise;
   }
 }

@@ -5,35 +5,39 @@ import { Confirm } from "./Confirm";
 import Modal from "./Modal";
 
 export interface TemplateData extends JSONObject {
-	title: string;
-	body: string;
+  title: string;
+  body: string;
 }
 
 export interface TemplateBuilderConfig {
-	/** The textarea that gets templates inserted into it. The row of template chips is placed immediately above it (or above its DText wrapper, when present). */
-	targetField: HTMLTextAreaElement;
-	/** Title shown on the manager modal. */
-	label: string;
-	/** Read the current template list (typically from Component.Settings). */
-	getTemplates: () => TemplateData[];
-	/** Persist the template list. */
-	setTemplates: (next: TemplateData[]) => void;
-	/** Templates restored when the user clicks "Reset to defaults". */
-	defaults?: TemplateData[];
-	/** Optional transform applied at insert time (e.g. greeting / variable expansion). */
-	transform?: (template: TemplateData) => string;
-	/** How clicking a chip integrates the template body into the target field. Defaults to "insert". */
-	insertMode?: "replace" | "insert";
-	/** Extra entries appended to the manager's kebab menu (per-host actions). */
-	extraMenuItems?: Array<{ icon: IconName; label: string; onClick: () => void }>;
-	/** A non-deletable, non-draggable chip pinned next to the kebab. Edits a separate value (e.g. a greeting). */
-	pinnedChip?: {
-		title: string;
-		getBody: () => string;
-		setBody: (body: string) => void;
-		/** Restored alongside the templates list when the user resets to defaults. */
-		defaultBody?: string;
-	};
+  /** The textarea that gets templates inserted into it. The row of template chips is placed immediately above it (or above its DText wrapper, when present). */
+  targetField: HTMLTextAreaElement;
+  /** Title shown on the manager modal. */
+  label: string;
+  /** Read the current template list (typically from Component.Settings). */
+  getTemplates: () => TemplateData[];
+  /** Persist the template list. */
+  setTemplates: (next: TemplateData[]) => void;
+  /** Templates restored when the user clicks "Reset to defaults". */
+  defaults?: TemplateData[];
+  /** Optional transform applied at insert time (e.g. greeting / variable expansion). */
+  transform?: (template: TemplateData) => string;
+  /** How clicking a chip integrates the template body into the target field. Defaults to "insert". */
+  insertMode?: "replace" | "insert";
+  /** Extra entries appended to the manager's kebab menu (per-host actions). */
+  extraMenuItems?: Array<{
+    icon: IconName;
+    label: string;
+    onClick: () => void;
+  }>;
+  /** A non-deletable, non-draggable chip pinned next to the kebab. Edits a separate value (e.g. a greeting). */
+  pinnedChip?: {
+    title: string;
+    getBody: () => string;
+    setBody: (body: string) => void;
+    /** Restored alongside the templates list when the user resets to defaults. */
+    defaultBody?: string;
+  };
 }
 
 /** Sentinel value for `selectedIndex` indicating the pinned chip is selected. */
@@ -53,20 +57,22 @@ export class TemplateBuilder {
   /** A new template the user is authoring; not committed until they type something. */
   private pending?: TemplateData;
 
-  public constructor(private readonly config: TemplateBuilderConfig) {}
+  public constructor (private readonly config: TemplateBuilderConfig) {}
 
-  public mount(): void {
+  public mount (): void {
     this.rowEl?.remove();
     const row = document.createElement("div");
     row.className = "template-builder-row";
     this.rowEl = row;
     // Place the row above the textarea, or above its DText wrapper when there is one.
-    const anchor = this.config.targetField.closest(".dtext-formatter") ?? this.config.targetField;
+    const anchor
+      = this.config.targetField.closest(".dtext-formatter")
+      ?? this.config.targetField;
     anchor.before(row);
     this.renderRow();
   }
 
-  public destroy(): void {
+  public destroy (): void {
     this.closeManager();
     this.rowEl?.remove();
     this.rowEl = undefined;
@@ -74,7 +80,7 @@ export class TemplateBuilder {
 
   // #region Host row
 
-  private renderRow(): void {
+  private renderRow (): void {
     if (!this.rowEl) return;
     this.rowEl.replaceChildren();
 
@@ -90,15 +96,18 @@ export class TemplateBuilder {
 
     const trigger = document.createElement("button");
     trigger.type = "button";
-    trigger.className = "template-builder-chip template-builder-chip--icon-only";
+    trigger.className
+      = "template-builder-chip template-builder-chip--icon-only";
     trigger.title = this.config.label;
     trigger.appendChild(makeIcon("settings"));
     trigger.addEventListener("click", () => this.openManager());
     this.rowEl.appendChild(trigger);
   }
 
-  private insert(template: TemplateData): void {
-    const text = this.config.transform ? this.config.transform(template) : template.body;
+  private insert (template: TemplateData): void {
+    const text = this.config.transform
+      ? this.config.transform(template)
+      : template.body;
     if (!text) return;
     const target = this.config.targetField;
     const mode = this.config.insertMode ?? "insert";
@@ -126,7 +135,7 @@ export class TemplateBuilder {
 
   // #region Manager modal
 
-  private openManager(): void {
+  private openManager (): void {
     const root = document.createElement("div");
     root.className = "template-builder-manager";
 
@@ -157,11 +166,11 @@ export class TemplateBuilder {
     this.refreshForm();
   }
 
-  private closeManager(): void {
+  private closeManager (): void {
     this.modal?.close();
   }
 
-  private disposeModal(): void {
+  private disposeModal (): void {
     if (!this.modal) return;
     this.modal.destroy();
     this.modal = undefined;
@@ -173,7 +182,7 @@ export class TemplateBuilder {
     this.deleteBtnEl = undefined;
   }
 
-  private refreshChips(): void {
+  private refreshChips (): void {
     if (!this.chipsAreaEl) return;
     const templates = this.config.getTemplates();
     const pendingIndex = this.pending ? templates.length : -1;
@@ -188,8 +197,12 @@ export class TemplateBuilder {
       empty.textContent = "No templates yet. Click + to add one.";
       chipsArea.appendChild(empty);
     } else {
-      templates.forEach((t, i) => chipsArea.appendChild(this.createManagerChip(t, i)));
-      if (this.pending) chipsArea.appendChild(this.createManagerChip(this.pending, pendingIndex));
+      templates.forEach((t, i) => chipsArea.appendChild(this.createManagerChip(t, i)),
+      );
+      if (this.pending)
+        chipsArea.appendChild(
+          this.createManagerChip(this.pending, pendingIndex),
+        );
     }
 
     const addChip = document.createElement("button");
@@ -207,8 +220,10 @@ export class TemplateBuilder {
     if (this.config.pinnedChip) {
       const pinned = document.createElement("button");
       pinned.type = "button";
-      pinned.className = "template-builder-manager__chip template-builder-manager__chip--pinned template-builder-manager__pinned";
-      if (this.selectedIndex === PINNED_INDEX) pinned.classList.add("template-builder-manager__chip--selected");
+      pinned.className
+        = "template-builder-manager__chip template-builder-manager__chip--pinned template-builder-manager__pinned";
+      if (this.selectedIndex === PINNED_INDEX)
+        pinned.classList.add("template-builder-manager__chip--selected");
       pinned.textContent = this.config.pinnedChip.title;
       pinned.addEventListener("click", () => {
         this.discardEmptyPending(PINNED_INDEX);
@@ -219,21 +234,25 @@ export class TemplateBuilder {
       this.chipsAreaEl.appendChild(pinned);
     }
 
-    const kebabBtn = this.iconButton("kebab", "More actions", (e) => this.openKebabMenu(e.currentTarget as HTMLElement));
+    const kebabBtn = this.iconButton("kebab", "More actions", (e) => this.openKebabMenu(e.currentTarget as HTMLElement),
+    );
     kebabBtn.classList.add("template-builder-manager__kebab");
     this.chipsAreaEl.appendChild(kebabBtn);
   }
 
-  private refreshForm(): void {
+  private refreshForm (): void {
     if (!this.formAreaEl) return;
     const templates = this.config.getTemplates();
     const pendingIndex = this.pending ? templates.length : -1;
     const totalChips = templates.length + (this.pending ? 1 : 0);
-    const pinned = this.selectedIndex === PINNED_INDEX ? this.config.pinnedChip : undefined;
+    const pinned
+      = this.selectedIndex === PINNED_INDEX ? this.config.pinnedChip : undefined;
     const isPinned = !!pinned;
     const selected: TemplateData | undefined = pinned
       ? { title: pinned.title, body: pinned.getBody() }
-      : this.selectedIndex === pendingIndex ? this.pending : templates[this.selectedIndex];
+      : this.selectedIndex === pendingIndex
+        ? this.pending
+        : templates[this.selectedIndex];
 
     if (selected) {
       if (!this.titleInputEl || !this.bodyTextareaEl) {
@@ -247,11 +266,14 @@ export class TemplateBuilder {
       // which is hidden in Write mode and would collapse any user resize to 0.
       const wrapper = bodyTextarea.closest<HTMLElement>(".dtext-formatter");
       if (wrapper?.getAttribute("data-state") === "preview")
-        wrapper.querySelector<HTMLElement>('.dtext-formatter-tab[action="write"]')?.click();
+        wrapper
+          .querySelector<HTMLElement>('.dtext-formatter-tab[action="write"]')
+          ?.click();
       titleInput.value = selected.title;
       titleInput.readOnly = isPinned;
       bodyTextarea.value = selected.body;
-      if (this.deleteBtnEl) this.deleteBtnEl.style.visibility = isPinned ? "hidden" : "";
+      if (this.deleteBtnEl)
+        this.deleteBtnEl.style.visibility = isPinned ? "hidden" : "";
       // Refresh DText preview by triggering its namespaced jQuery event.
       Danbooru.jQuery?.(bodyTextarea).trigger("input.dtext_formatter");
     } else {
@@ -266,11 +288,15 @@ export class TemplateBuilder {
     }
   }
 
-  private createManagerChip(template: TemplateData, index: number): HTMLElement {
+  private createManagerChip (
+    template: TemplateData,
+    index: number,
+  ): HTMLElement {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "template-builder-manager__chip";
-    if (index === this.selectedIndex) chip.classList.add("template-builder-manager__chip--selected");
+    if (index === this.selectedIndex)
+      chip.classList.add("template-builder-manager__chip--selected");
     chip.textContent = template.title || "(untitled)";
     chip.dataset.index = String(index);
     chip.draggable = true;
@@ -311,8 +337,10 @@ export class TemplateBuilder {
       const next = [...this.config.getTemplates()];
       const [moved] = next.splice(this.dragSourceIndex, 1);
       next.splice(index, 0, moved);
-      if (this.selectedIndex === this.dragSourceIndex) this.selectedIndex = index;
-      else if (this.selectedIndex === index) this.selectedIndex = this.dragSourceIndex;
+      if (this.selectedIndex === this.dragSourceIndex)
+        this.selectedIndex = index;
+      else if (this.selectedIndex === index)
+        this.selectedIndex = this.dragSourceIndex;
       this.dragSourceIndex = -1;
       this.config.setTemplates(next);
       this.renderRow();
@@ -324,7 +352,7 @@ export class TemplateBuilder {
   }
 
   /** Built once per opened modal. Listeners read this.selectedIndex so they always target the right template. */
-  private buildForm(): DocumentFragment {
+  private buildForm (): DocumentFragment {
     const form = document.createDocumentFragment();
 
     const titleField = document.createElement("div");
@@ -341,7 +369,8 @@ export class TemplateBuilder {
       if (this.selectedIndex === PINNED_INDEX) return;
       this.updateTemplate(this.selectedIndex, { title: titleInput.value });
     });
-    const deleteBtn = this.iconButton("trash", "Delete template", () => this.deleteSelected());
+    const deleteBtn = this.iconButton("trash", "Delete template", () => this.deleteSelected(),
+    );
     deleteBtn.classList.add("template-builder-icon-button--danger");
     this.deleteBtnEl = deleteBtn;
     titleRow.append(titleInput, deleteBtn);
@@ -371,7 +400,7 @@ export class TemplateBuilder {
     return form;
   }
 
-  private attachDText(textarea: HTMLTextAreaElement): void {
+  private attachDText (textarea: HTMLTextAreaElement): void {
     const formatter = Danbooru.DTextFormatter;
     const page$ = Danbooru.jQuery;
     if (!formatter || !page$) return;
@@ -385,7 +414,7 @@ export class TemplateBuilder {
 
   // #region Mutations
 
-  private updateTemplate(index: number, patch: Partial<TemplateData>): void {
+  private updateTemplate (index: number, patch: Partial<TemplateData>): void {
     const current = this.config.getTemplates();
 
     // Editing the pending draft. Promote it to the saved list once the body has content.
@@ -410,13 +439,15 @@ export class TemplateBuilder {
     this.renderRow();
   }
 
-  private updateChipText(index: number, title: string | undefined): void {
+  private updateChipText (index: number, title: string | undefined): void {
     if (title === undefined) return;
-    const chip = this.modalEl?.querySelector<HTMLElement>(`.template-builder-manager__chip[data-index="${index}"]`);
+    const chip = this.modalEl?.querySelector<HTMLElement>(
+      `.template-builder-manager__chip[data-index="${index}"]`,
+    );
     if (chip) chip.textContent = title || "(untitled)";
   }
 
-  private addTemplate(): void {
+  private addTemplate (): void {
     // If there's already a pending draft without a body, just focus it.
     if (this.pending && !this.pending.body) {
       this.selectedIndex = this.config.getTemplates().length;
@@ -430,19 +461,23 @@ export class TemplateBuilder {
     this.focusTitle();
   }
 
-  private focusTitle(): void {
-    this.modalEl?.querySelector<HTMLInputElement>(".template-builder-manager__field input")?.focus();
+  private focusTitle (): void {
+    this.modalEl
+      ?.querySelector<HTMLInputElement>(
+        ".template-builder-manager__field input",
+      )
+      ?.focus();
   }
 
   /** Drop a pending draft that lacks a body when the user navigates to another chip. */
-  private discardEmptyPending(targetIndex: number): void {
+  private discardEmptyPending (targetIndex: number): void {
     const pendingIndex = this.config.getTemplates().length;
     if (this.pending && targetIndex !== pendingIndex && !this.pending.body) {
       this.pending = undefined;
     }
   }
 
-  private async deleteSelected(): Promise<void> {
+  private async deleteSelected (): Promise<void> {
     const templates = this.config.getTemplates();
 
     // Pending draft: just discard. Nothing has been saved, so no confirm needed.
@@ -456,7 +491,10 @@ export class TemplateBuilder {
 
     const t = templates[this.selectedIndex];
     if (!t) return;
-    const ok = await Confirm.ask(`Delete "${t.title || "(untitled)"}"?`, { confirmLabel: "Delete", danger: true });
+    const ok = await Confirm.ask(`Delete "${t.title || "(untitled)"}"?`, {
+      confirmLabel: "Delete",
+      danger: true,
+    });
     if (!ok) return;
     const next = templates.filter((_, i) => i !== this.selectedIndex);
     this.selectedIndex = -1;
@@ -466,12 +504,16 @@ export class TemplateBuilder {
     this.refreshForm();
   }
 
-  private async reset(): Promise<void> {
-    const ok = await Confirm.ask("Reset all templates to defaults?", { confirmLabel: "Reset", danger: true });
+  private async reset (): Promise<void> {
+    const ok = await Confirm.ask("Reset all templates to defaults?", {
+      confirmLabel: "Reset",
+      danger: true,
+    });
     if (!ok) return;
     this.config.setTemplates([...(this.config.defaults ?? [])]);
     const pinned = this.config.pinnedChip;
-    if (pinned && pinned.defaultBody !== undefined) pinned.setBody(pinned.defaultBody);
+    if (pinned && pinned.defaultBody !== undefined)
+      pinned.setBody(pinned.defaultBody);
     this.selectedIndex = -1;
     this.pending = undefined;
     this.renderRow();
@@ -479,7 +521,7 @@ export class TemplateBuilder {
     this.refreshForm();
   }
 
-  private exportToFile(): void {
+  private exportToFile (): void {
     const json = JSON.stringify(this.config.getTemplates(), null, 2);
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -493,7 +535,7 @@ export class TemplateBuilder {
     Danbooru.Toast.notice("Saved templates.json");
   }
 
-  private importFromFile(): void {
+  private importFromFile (): void {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "application/json,.json";
@@ -505,7 +547,7 @@ export class TemplateBuilder {
     input.click();
   }
 
-  private applyImport(text: string): void {
+  private applyImport (text: string): void {
     let parsed: unknown;
     try {
       parsed = JSON.parse(text);
@@ -518,10 +560,12 @@ export class TemplateBuilder {
       return;
     }
 
-    const valid = parsed.filter((v): v is TemplateData =>
-      typeof v === "object" && v !== null
-				&& typeof (v as Record<string, unknown>).title === "string"
-				&& typeof (v as Record<string, unknown>).body === "string");
+    const valid = parsed.filter(
+      (v): v is TemplateData => typeof v === "object"
+        && v !== null
+        && typeof (v as Record<string, unknown>).title === "string"
+        && typeof (v as Record<string, unknown>).body === "string",
+    );
 
     const existing = this.config.getTemplates();
     const isDup = (a: TemplateData) => existing.some((b) => b.title === a.title && b.body === a.body);
@@ -533,14 +577,20 @@ export class TemplateBuilder {
     this.renderRow();
     this.refreshChips();
     this.refreshForm();
-    Danbooru.Toast.notice(`Imported ${additions.length} template${additions.length === 1 ? "" : "s"}`);
+    Danbooru.Toast.notice(
+      `Imported ${additions.length} template${additions.length === 1 ? "" : "s"}`,
+    );
   }
 
   // #endregion
 
   // #region UI helpers
 
-  private iconButton(icon: IconName, title: string, onClick: (e: MouseEvent) => void): HTMLButtonElement {
+  private iconButton (
+    icon: IconName,
+    title: string,
+    onClick: (e: MouseEvent) => void,
+  ): HTMLButtonElement {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "template-builder-icon-button";
@@ -550,16 +600,29 @@ export class TemplateBuilder {
     return btn;
   }
 
-  private openKebabMenu(anchor: HTMLElement): void {
+  private openKebabMenu (anchor: HTMLElement): void {
     const menu = document.createElement("div");
     menu.className = "template-builder-menu";
 
-    const items: Array<{ icon: IconName; label: string; onClick: () => void }> = [
-      { icon: "reset", label: "Reset to defaults", onClick: () => this.reset() },
-      { icon: "copy", label: "Export to file", onClick: () => this.exportToFile() },
-      { icon: "paste", label: "Import from file", onClick: () => this.importFromFile() },
-      ...(this.config.extraMenuItems ?? []),
-    ];
+    const items: Array<{ icon: IconName; label: string; onClick: () => void }>
+      = [
+        {
+          icon: "reset",
+          label: "Reset to defaults",
+          onClick: () => this.reset(),
+        },
+        {
+          icon: "copy",
+          label: "Export to file",
+          onClick: () => this.exportToFile(),
+        },
+        {
+          icon: "paste",
+          label: "Import from file",
+          onClick: () => this.importFromFile(),
+        },
+        ...(this.config.extraMenuItems ?? []),
+      ];
 
     for (const item of items) {
       const btn = document.createElement("button");
@@ -582,7 +645,8 @@ export class TemplateBuilder {
     const margin = 4;
     const idealLeft = rect.right + window.scrollX - menu.offsetWidth;
     const minLeft = window.scrollX + margin;
-    const maxLeft = window.scrollX + window.innerWidth - menu.offsetWidth - margin;
+    const maxLeft
+      = window.scrollX + window.innerWidth - menu.offsetWidth - margin;
     menu.style.left = `${Math.max(minLeft, Math.min(idealLeft, maxLeft))}px`;
 
     const onOutside = (e: MouseEvent) => {

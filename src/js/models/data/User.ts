@@ -1,9 +1,8 @@
 /**
- * User  
+ * User
  * Basic framework for fetching user information from the page metadata
  */
 export default class User {
-
   public static loggedIn: boolean;
 
   // From body parameters
@@ -36,7 +35,7 @@ export default class User {
   public static styleUsernames: boolean;
   public static defaultImageSize: ImageScalingMode;
 
-  public static init(): void {
+  public static init (): void {
     const data = $("body").data() as BodyParams;
 
     User.loggedIn = data.userIsAnonymous == false;
@@ -68,77 +67,83 @@ export default class User {
     User.blacklistedTags = getValue("blacklisted-tags", "[]");
     User.blacklistUsers = getValue("blacklist-users", "false") == "true";
 
-    User.enableJSNavigation = getValue("enable-js-navigation", "true") == "true";
-    User.enableAutoComplete = getValue("enable-auto-complete", "true") == "true";
+    User.enableJSNavigation
+      = getValue("enable-js-navigation", "true") == "true";
+    User.enableAutoComplete
+      = getValue("enable-auto-complete", "true") == "true";
     User.styleUsernames = getValue("style-usernames", "false") == "true";
 
-    User.defaultImageSize = ImageScalingMode.get(getValue("default-image-size"));
+    User.defaultImageSize = ImageScalingMode.get(
+      getValue("default-image-size"),
+    );
 
-    function getValue(name: string, fallback = ""): string {
+    function getValue (name: string, fallback = ""): string {
       const el = $(`meta[name="${name}"]`);
       if (el.length == 0) return fallback;
       return el.attr("content") ?? fallback;
     }
   }
-
 }
 
 export enum ImageScalingMode {
-    Sample = "large",
-    FitHeight = "fitv",
-    FitWidth = "fit",
-    Original = "original",
+  Sample = "large",
+  FitHeight = "fitv",
+  FitWidth = "fit",
+  Original = "original",
 }
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace ImageScalingMode {
-    export function get(mode: string): ImageScalingMode {
-      switch (mode) {
-        case "fitv": return ImageScalingMode.FitHeight;
-        case "fit": return ImageScalingMode.FitWidth;
-        case "original": return ImageScalingMode.Original;
-        case "large":
-        default:
-          return ImageScalingMode.Sample;
-      }
+  export function get (mode: string): ImageScalingMode {
+    switch (mode) {
+      case "fitv":
+        return ImageScalingMode.FitHeight;
+      case "fit":
+        return ImageScalingMode.FitWidth;
+      case "original":
+        return ImageScalingMode.Original;
+      case "large":
+      default:
+        return ImageScalingMode.Sample;
     }
+  }
 }
 
 interface BodyParams {
+  // Theme settings
+  thMain: string;
+  thExtra: string;
+  thNav: string;
 
-    // Theme settings
-    thMain: string,
-    thExtra: string,
-    thNav: string,
+  // User info
+  userName: string;
+  userId: number;
+  userLevel: number;
+  userLevelString: string;
+  userPerPage: number;
 
-    // User info
-    userName: string,
-    userId: number,
-    userLevel: number,
-    userLevelString: string,
-    userPerPage: number,
+  // User levels
+  userIsAnonymous: boolean;
+  userIsMember: boolean;
+  userIsPrivileged: boolean;
+  userIsContributor: boolean;
+  userIsFormerStaff: boolean;
+  userIsJanitor: boolean;
+  userIsModerator: boolean;
+  userIsAdmin: boolean;
 
-    // User levels
-    userIsAnonymous: boolean,
-    userIsMember: boolean,
-    userIsPrivileged: boolean,
-    userIsContributor: boolean,
-    userIsFormerStaff: boolean,
-    userIsJanitor: boolean,
-    userIsModerator: boolean,
-    userIsAdmin: boolean,
+  // Permissions
+  userIsBlocked: boolean;
+  userIsVerified: boolean;
+  userCanApprovePosts: boolean;
+  userCanUploadFree: boolean;
 
-    // Permissions
-    userIsBlocked: boolean,
-    userIsVerified: boolean,
-    userCanApprovePosts: boolean,
-    userCanUploadFree: boolean,
+  // Pointless
+  userIsVoter: boolean; // Legacy value, same as `userIsMember`
+  userIsBanned: boolean; // Fringe case, should be the same as `userIsBlocked`
+  userIsApprover: boolean; // Alias for `userCanApprovePosts`
 
-    // Pointless
-    userIsVoter: boolean,       // Legacy value, same as `userIsMember`
-    userIsBanned: boolean,      // Fringe case, should be the same as `userIsBlocked`
-    userIsApprover: boolean,    // Alias for `userCanApprovePosts`
-
-    // Location
-    action: string,
-    controller: string,
+  // Location
+  action: string;
+  controller: string;
 }

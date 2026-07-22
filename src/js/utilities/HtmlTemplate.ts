@@ -31,8 +31,11 @@ type WrapperFunction<T extends Node> = () => T;
  * @param wrapper Creates a new `Node` to store the output if the constructed `Node` isn't a single, non-`DocumentFragment` `Node`.
  * @returns A function that accepts spread params & returns the generated value; will not return a `DocumentFragment`.
  */
-export function template<T extends Node, T1 extends Node, T2 extends Node>(render: RenderFunction<T1>, wrapper: WrapperFunction<T2>) {
-  return function(strings: Readonly<string[]>, ...args: unknown[]) {
+export function template<T extends Node, T1 extends Node, T2 extends Node> (
+  render: RenderFunction<T1>,
+  wrapper: WrapperFunction<T2>,
+) {
+  return function (strings: Readonly<string[]>, ...args: unknown[]) {
     const parts: Node[] = [];
     let string = strings[0] || "",
       part: Node | Array<any> | any,
@@ -74,15 +77,21 @@ export function template<T extends Node, T1 extends Node, T2 extends Node>(rende
     // Walk the rendered content to replace comment placeholders for already-instantiated `Node`s.
     if (++k > 0) {
       const nodes = new Array<Node>(k);
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT, null);
+      const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_COMMENT,
+        null,
+      );
       while (walker.nextNode()) {
         const node = walker.currentNode;
-        if (/^o:/.test(node.nodeValue || "")) { // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        if (/^o:/.test(node.nodeValue || "")) {
+
           nodes[+node.nodeValue!.slice(2)] = node;
         }
       }
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      for (let i = 0, node = nodes[i]!; i < k; node = nodes[++i]!) { // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
+      for (let i = 0, node = nodes[i]!; i < k; node = nodes[++i]!) {
+
         node?.parentNode?.replaceChild(parts[i]!, node);
       }
     }
@@ -92,7 +101,6 @@ export function template<T extends Node, T1 extends Node, T2 extends Node>(rende
     // … a document fragment? Replace the fragment with an element.
     // … some other node? Return it.
     return (root.childNodes.length === 1
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       ? root.removeChild(root.firstChild!)
       : root.nodeType === Node.DOCUMENT_FRAGMENT_NODE
         ? ((node = wrapper()).appendChild(root), node)
@@ -105,11 +113,15 @@ export function template<T extends Node, T1 extends Node, T2 extends Node>(rende
  *
  * Adapted from https://github.com/observablehq/stdlib/blob/main/src/html.js
  */
-export const html: { <T extends Node>(strings: Readonly<string[]>, ...args: unknown[]): T } = template(
-  function(string: string) {
+export const html: {
+  <T extends Node>(strings: Readonly<string[]>, ...args: unknown[]): T;
+} = template(
+  function (string: string) {
     const template = document.createElement("template");
     template.innerHTML = string.trim();
     return document.importNode(template.content, true);
   },
-  function() { return document.createElement("span"); },
+  function () {
+    return document.createElement("span");
+  },
 );

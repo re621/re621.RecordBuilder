@@ -4,28 +4,27 @@ import Util from "../utilities/Util";
 import Component from "./Component";
 
 export default class RecordBuilder extends Component {
-
   /**
-     * The element on the HTML from the server where the record text is placed.
-     * 
-     * NOTE: Initialized at the top of `create`, before all usages.
-     */
+   * The element on the HTML from the server where the record text is placed.
+   *
+   * NOTE: Initialized at the top of `create`, before all usages.
+   */
   private input!: JQuery<HTMLTextAreaElement>;
 
-  public constructor() {
+  public constructor () {
     super({
       constraint: [PageDefinition.user_feedbacks.new, PageDefinition.bans.new],
-      waitForDOM: "textarea[name='user_feedback[body]'], textarea[name='ban[reason]']",
+      waitForDOM:
+        "textarea[name='user_feedback[body]'], textarea[name='ban[reason]']",
     });
   }
 
-  protected create(): Promise<void> {
-
-    this.input = $("textarea[name='user_feedback[body]'], textarea[name='ban[reason]']");
+  protected create (): Promise<void> {
+    this.input = $(
+      "textarea[name='user_feedback[body]'], textarea[name='ban[reason]']",
+    );
     const anchor = $("form#new_user_feedback, form#new_ban").parent();
-    const wrapper = $("<div>")
-      .addClass("record-wrapper")
-      .appendTo(anchor);
+    const wrapper = $("<div>").addClass("record-wrapper").appendTo(anchor);
 
     $("<button>")
       .attr("type", "button")
@@ -42,7 +41,7 @@ export default class RecordBuilder extends Component {
     return Promise.resolve();
   }
 
-  private buildInterface(wrapper: JQuery<HTMLElement>): JQuery<HTMLElement> {
+  private buildInterface (wrapper: JQuery<HTMLElement>): JQuery<HTMLElement> {
     const id = Util.ID.make();
 
     const container = $("<form>")
@@ -55,20 +54,16 @@ export default class RecordBuilder extends Component {
       .appendTo(wrapper);
 
     const reasonSelector: JQuery<HTMLElement> = $("<select>")
-      .attr("id", "record-reason-" + id)
-      .addClass("record-reason"),
-      reasonInput: JQuery<HTMLElement> = $("<textarea>")
-        .attr({
-          id: "custom-reason-" + id,
-          class: "custom-reason",
-          placeholder: "Custom Reason",
-        });
+        .attr("id", "record-reason-" + id)
+        .addClass("record-reason"),
+      reasonInput: JQuery<HTMLElement> = $("<textarea>").attr({
+        id: "custom-reason-" + id,
+        class: "custom-reason",
+        placeholder: "Custom Reason",
+      });
 
     // Header
-    const header = $("<div>")
-      .addClass("record-header")
-      .appendTo(container);
-
+    const header = $("<div>").addClass("record-header").appendTo(container);
 
     // Prebuilt
     const prebuiltContainer = $("<div>")
@@ -84,21 +79,20 @@ export default class RecordBuilder extends Component {
           const reason = Records.Reasons[prebuilt.reason];
 
           reasonSelector.val(prebuilt.reason);
-          reasonInput
-            .val(reason.text)
-            .trigger("remt:input", true);
+          reasonInput.val(reason.text).trigger("remt:input", true);
 
           container.find("button.rules-button").removeClass("active");
           for (const rule of [prebuilt.rules])
-            container.find("button.rules-button[name='" + rule + "']").addClass("active");
+            container
+              .find("button.rules-button[name='" + rule + "']")
+              .addClass("active");
           container.trigger("remt:buttons", true);
 
           this.generateRecordText();
 
           return false;
-        })
+        });
     }
-
 
     // Remove
     $("<button>")
@@ -112,10 +106,8 @@ export default class RecordBuilder extends Component {
         return false;
       });
 
-
     // Reason
-    const reasonContainer = $("<div>")
-      .appendTo(container);
+    const reasonContainer = $("<div>").appendTo(container);
 
     $("<label>")
       .attr("for", "record-reason-" + id)
@@ -126,21 +118,19 @@ export default class RecordBuilder extends Component {
       .appendTo(reasonContainer)
       .on("change remt:change", (event, preventChange) => {
         const reason = Records.Reasons[reasonSelector.val() + ""];
-        reasonInput
-          .val(reason.text || "")
-          .trigger("remt:input", preventChange);
+        reasonInput.val(reason.text || "").trigger("remt:input", preventChange);
 
         container.find("button.rules-button").removeClass("active");
         for (const rule of [reason.rules])
-          container.find("button.rules-button[name='" + rule + "']").addClass("active");
+          container
+            .find("button.rules-button[name='" + rule + "']")
+            .addClass("active");
         container.trigger("remt:buttons", true);
 
         this.generateRecordText();
       });
 
-    $("<option>")
-      .attr("value", "null")
-      .appendTo(reasonSelector);
+    $("<option>").attr("value", "null").appendTo(reasonSelector);
     for (const [id, data] of Object.entries(Records.Reasons)) {
       $("<option>")
         .attr("value", id)
@@ -162,42 +152,38 @@ export default class RecordBuilder extends Component {
         if (!preventChange) this.generateRecordText();
       });
 
-
     // Sources
-    const sourcesContainer = $("<div>")
-      .appendTo(container);
+    const sourcesContainer = $("<div>").appendTo(container);
 
     $("<label>")
       .attr("for", "record-sources-" + id)
       .text("Sources")
-      .attr("title", "Normalizes links to be relative to this site, and converts links to comments/forum posts from the post/forum topic they were on into direct links to the comment/forum post.")
+      .attr(
+        "title",
+        "Normalizes links to be relative to this site, and converts links to comments/forum posts from the post/forum topic they were on into direct links to the comment/forum post.",
+      )
       .appendTo(sourcesContainer);
-
 
     let sourcesInputTimer: number | undefined;
     const sourcesInput = $("<textarea>")
       .attr({
         id: "record-sources-" + id,
-        placeholder: "One source link per line"
+        placeholder: "One source link per line",
       })
       .appendTo(sourcesContainer)
       .on("input propertychange", () => {
         clearTimeout(sourcesInputTimer);
         sourcesInputTimer = window.setTimeout(() => {
-          container.data("sources", sourcesInput.val() + "")
+          container.data("sources", sourcesInput.val() + "");
           this.generateRecordText();
         }, 200);
       });
 
-
-
     // Rules
-    const ruleWrapper = $("<div>")
-      .addClass("rule-wrapper")
-      .appendTo(container);
+    const ruleWrapper = $("<div>").addClass("rule-wrapper").appendTo(container);
 
     const ruleGroupIndex: { [name: string]: JQuery<HTMLElement> } = {};
-    for(const groupName of Object.values(Records.RuleGroups)) {
+    for (const groupName of Object.values(Records.RuleGroups)) {
       const ruleContainer = $("<div>")
         .addClass("rule-container")
         .appendTo(ruleWrapper);
@@ -216,7 +202,9 @@ export default class RecordBuilder extends Component {
           name: name,
         })
         .text(data.title)
-        .appendTo(data.group ? ruleGroupIndex[data.group] : Records.RuleGroups.other)
+        .appendTo(
+          data.group ? ruleGroupIndex[data.group] : Records.RuleGroups.other,
+        )
         .on("click", (event) => {
           event.preventDefault();
           const button = $(event.currentTarget);
@@ -235,11 +223,10 @@ export default class RecordBuilder extends Component {
       if (!preventChange) this.generateRecordText();
     });
 
-
     return container;
   }
 
-  private generateRecordText() {
+  private generateRecordText () {
     // console.log("%c[RE621.RB]%c Updating Record Text", "color: maroon", "color: unset");
 
     const result: string[] = [];
@@ -251,73 +238,80 @@ export default class RecordBuilder extends Component {
     this.input.val(result.join("\n"));
   }
 
-  private processForm(form: JQuery<HTMLElement>): string {
+  private processForm (form: JQuery<HTMLElement>): string {
     // console.log(form.data());
 
     // Reason
     const reason = form.data("reason") || "";
 
-
     // Sources
-    const sourceList: string[] = (form.data("sources") || "").split("\n").filter(n => n.trim());
+    const sourceList: string[] = (form.data("sources") || "")
+      .split("\n")
+      .filter((n) => n.trim());
     let sourceOutput: string[] = [];
     if (sourceList.length == 0) sourceOutput = [];
-    else if (sourceList.length == 1) sourceOutput = [`"[Source]":${processSource(sourceList[0])}`];
+    else if (sourceList.length == 1)
+      sourceOutput = [`"[Source]":${processSource(sourceList[0])}`];
     else
-      for (const [index, source] of sourceList.entries()) sourceOutput.push(`"[${index + 1}]":${processSource(source)}`);
+      for (const [index, source] of sourceList.entries())
+        sourceOutput.push(`"[${index + 1}]":${processSource(source)}`);
 
     // Append rules excerpts
     const rulesOutput: string[] = [];
-    for (const name of (form.data("buttons") || [])) {
+    for (const name of form.data("buttons") || []) {
       const ruleData = Records.Rules[name];
 
       const ruleLines: string[] = [];
       for (const ruleLine of ruleData.rules) {
-        if(!ruleLine) {
+        if (!ruleLine) {
           ruleLines.push("");
           continue;
         }
         ruleLines.push((ruleLine.startsWith("*") ? "*" : "* ") + ruleLine);
       }
-            
-      rulesOutput.push(`[section=${ruleData.title}]\n` +
-                (ruleData.preface ? (ruleData.preface + "\n\n") : "") + 
-                `${ruleLines.join("\n")}\n\n` +
-                (ruleData.postface ? (ruleData.postface + "\n\n") : "") + 
-                `"[Code of Conduct - ${ruleData.title}]":${ruleData.link ? ruleData.link : `/wiki_pages/e621:rules#${name.toLowerCase()}`}\n` +
-                `[/section]`
+
+      rulesOutput.push(
+        `[section=${ruleData.title}]\n`
+          + (ruleData.preface ? ruleData.preface + "\n\n" : "")
+          + `${ruleLines.join("\n")}\n\n`
+          + (ruleData.postface ? ruleData.postface + "\n\n" : "")
+          + `"[Code of Conduct - ${ruleData.title}]":${ruleData.link ? ruleData.link : `/wiki_pages/e621:rules#${name.toLowerCase()}`}\n`
+          + "[/section]",
       );
     }
 
     // Compose the record text
-    const
-      sourceOutputJoined = sourceOutput.join(" "),
+    const sourceOutputJoined = sourceOutput.join(" "),
       sourceReason = reason.includes("$S")
         ? reason.replace("$S", sourceOutputJoined)
-        : ((reason.length > 0 ? (reason + " ") : "") + sourceOutputJoined),
+        : (reason.length > 0 ? reason + " " : "") + sourceOutputJoined,
       rulesOutputJoined = rulesOutput.join("\n");
-    return sourceReason + (rulesOutputJoined ? ("\n\n" + rulesOutputJoined + "\n") : "");
+    return (
+      sourceReason
+      + (rulesOutputJoined ? "\n\n" + rulesOutputJoined + "\n" : "")
+    );
 
     /**
      * Convert a source link into a common format
      * @param {string} source Source link
      * @todo Change to handle e6ai.
      */
-    function processSource(source: string): string {
+    function processSource (source: string): string {
       return decodeURI(source)
         .trim()
-        .replace(/https:\/\/e(?:621|926).net\//g, "/")              // Make links relative
-        .replace(/\/posts\/(\d+)#comment-(\d+)/g, "/comments/$2")   // Convert comment links
-        .replace(/\/forum_topics\/(\d+)(?:\?page=\d+)?#forum_post_(\d+)/g, "/forum_posts/$2")   // Convert forum post links
-        .replace(/\?lr=\d+&/, "?")                                  // Trim the tag history links
-        .replace(/\?commit=Search&/, "?")                           // Get rid of the useless search parameter
+        .replace(/https:\/\/e(?:621|926).net\//g, "/") // Make links relative
+        .replace(/\/posts\/(\d+)#comment-(\d+)/g, "/comments/$2") // Convert comment links
+        .replace(
+          /\/forum_topics\/(\d+)(?:\?page=\d+)?#forum_post_(\d+)/g,
+          "/forum_posts/$2",
+        ) // Convert forum post links
+        .replace(/\?lr=\d+&/, "?") // Trim the tag history links
+        .replace(/\?commit=Search&/, "?") // Get rid of the useless search parameter
 
         .replace(/post #(\d+)/, "/posts/$1")
         .replace(/comment #(\d+)/, "/comments/$1")
         .replace(/topic #(\d+)/, "/forum_topics/$1")
-        .replace(/post changes #(\d+)/, "/post_versions?search[post_id]=$1")
-      ;
+        .replace(/post changes #(\d+)/, "/post_versions?search[post_id]=$1");
     }
   }
-
 }
